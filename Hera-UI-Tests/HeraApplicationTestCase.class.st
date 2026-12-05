@@ -17,8 +17,10 @@ HeraApplicationTestCase >> describedClass [
 
 { #category : 'helpers' }
 HeraApplicationTestCase >> openFeatureBrowsers [
+	"Other windows may be open, and not every window's model is a Spec window presenter."
 
-	^ (self currentWorld windowsSatisfying: [ :window | window model presenter isKindOf: HeraFeatureBrowser ])
+	^ (self currentWorld windowsSatisfying: [ :window |
+		   (window model respondsTo: #presenter) and: [ window model presenter isKindOf: HeraFeatureBrowser ] ])
 		collect: [ :each | each model presenter ] as: Set
 ]
 

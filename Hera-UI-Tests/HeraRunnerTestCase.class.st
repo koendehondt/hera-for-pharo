@@ -43,8 +43,10 @@ HeraRunnerTestCase >> initializeSubject [
 
 { #category : 'helpers' }
 HeraRunnerTestCase >> openRunnerWindows [
+	"Other windows may be open, and not every window's model is a Spec window presenter."
 
-	^ (self currentWorld windowsSatisfying: [ :window | window model presenter isKindOf: HeraRunner ]) asSet
+	^ (self currentWorld windowsSatisfying: [ :window |
+		   (window model respondsTo: #presenter) and: [ window model presenter isKindOf: HeraRunner ] ]) asSet
 ]
 
 { #category : 'helpers' }
