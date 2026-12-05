@@ -821,6 +821,13 @@ HeraScriptRunnerWithTextReporterTestCase >> initializeReporter [
 ]
 
 { #category : 'running' }
+HeraScriptRunnerWithTextReporterTestCase >> performTest [
+	"The expected reports are colored with the light syntax theme, so they must not depend on the active Pharo UI theme."
+
+	Hera settings syntaxLightThemeDuring: [ super performTest ]
+]
+
+{ #category : 'running' }
 HeraScriptRunnerWithTextReporterTestCase >> setUp [
 
 	super setUp.
