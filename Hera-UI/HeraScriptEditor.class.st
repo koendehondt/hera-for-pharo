@@ -449,8 +449,8 @@ HeraScriptEditor >> themeChanged [
 	"A text presenter does not update correctly when only the attributes of the text change.
 	 See https://github.com/pharo-project/pharo/issues/19912
 	 So lets force a change:"
-	self text: ''.
-	self text: self model richScript
+	self text: '' asText.
+	self model ifNotNil: [ :model | self text: model richScript ]
 ]
 
 { #category : 'private' }

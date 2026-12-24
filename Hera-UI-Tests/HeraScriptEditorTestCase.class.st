@@ -47,3 +47,30 @@ HeraScriptEditorTestCase >> testInitialButtonEnablement [
 	self deny: subject isSaveButtonEnabled.
 	self deny: subject isCancelButtonEnabled
 ]
+
+{ #category : 'tests' }
+HeraScriptEditorTestCase >> testThemeChangedKeepsScript [
+
+	| featureMethodItem |
+	subject setupAfterOpening.
+	subject model: nil.
+	featureMethodItem := HeraFeatureMethodItem new
+		acceptanceTestClass: HeraAcceptanceTestWithPassForTesting;
+		featureMethodSelector: #signingInFeature.
+	subject model: featureMethodItem.
+	Hera settings syntaxLightThemeDuring: [
+		subject themeChanged.
+		self assertText: subject text equals: featureMethodItem richScript ].
+	self deny: subject isSaveButtonEnabled.
+	self deny: subject isCancelButtonEnabled
+]
+
+{ #category : 'tests' }
+HeraScriptEditorTestCase >> testThemeChangedWithoutModel [
+
+	subject setupAfterOpening.
+	subject themeChanged.
+	self assert: subject text isEmpty.
+	self deny: subject isSaveButtonEnabled.
+	self deny: subject isCancelButtonEnabled
+]

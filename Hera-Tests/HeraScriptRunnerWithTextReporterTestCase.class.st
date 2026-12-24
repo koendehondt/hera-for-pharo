@@ -820,6 +820,12 @@ HeraScriptRunnerWithTextReporterTestCase >> initializeReporter [
 		reportsDescriptions: true
 ]
 
+{ #category : 'private' }
+HeraScriptRunnerWithTextReporterTestCase >> performTest [
+
+	Hera settings syntaxLightThemeDuring: [ super performTest ]
+]
+
 { #category : 'running' }
 HeraScriptRunnerWithTextReporterTestCase >> setUp [
 
