@@ -2,6 +2,8 @@
 
 [![Pharo 14](https://github.com/koendehondt/hera-for-pharo/actions/workflows/Pharo14.yml/badge.svg)](https://github.com/koendehondt/hera-for-pharo/actions/workflows/Pharo14.yml)
 
+[![Pharo 15](https://github.com/koendehondt/hera-for-pharo/actions/workflows/Pharo15.yml/badge.svg)](https://github.com/koendehondt/hera-for-pharo/actions/workflows/Pharo15.yml)
+
 # Hera for Pharo
 
 Hera is a BDD framework for [Pharo](https://www.pharo.org), based on [Gherkin](https://cucumber.io/docs/gherkin/) and inspired by [Cucumber](https://cucumber.io) and [Spinach](https://github.com/codegram/spinach).
@@ -20,7 +22,7 @@ Metacello new
 
 **Beware:** Hera is under continuous development, so it changes a lot.
 
-**Important:** The current version is tested against Pharo 13. There is no guarantee that Hera works in the development version of Pharo 14.
+**Important:** The current version is tested against Pharo 13, Pharo 14, and Pharo 15.
 
 ## Opening a Hera Feature Browser
 
