@@ -1,8 +1,4 @@
-[![Pharo 13](https://github.com/koendehondt/hera-for-pharo/actions/workflows/Pharo13.yml/badge.svg)](https://github.com/koendehondt/hera-for-pharo/actions/workflows/Pharo13.yml) [![codecov](https://codecov.io/gh/koendehondt/hera-for-pharo/graph/badge.svg?token=TJ1JGZUBTM)](https://codecov.io/gh/koendehondt/hera-for-pharo)
-
-[![Pharo 14](https://github.com/koendehondt/hera-for-pharo/actions/workflows/Pharo14.yml/badge.svg)](https://github.com/koendehondt/hera-for-pharo/actions/workflows/Pharo14.yml)
-
-[![Pharo 15](https://github.com/koendehondt/hera-for-pharo/actions/workflows/Pharo15.yml/badge.svg)](https://github.com/koendehondt/hera-for-pharo/actions/workflows/Pharo15.yml)
+[![Pharo 13](https://github.com/koendehondt/hera-for-pharo/actions/workflows/Pharo13.yml/badge.svg)](https://github.com/koendehondt/hera-for-pharo/actions/workflows/Pharo13.yml) [![Pharo 14](https://github.com/koendehondt/hera-for-pharo/actions/workflows/Pharo14.yml/badge.svg)](https://github.com/koendehondt/hera-for-pharo/actions/workflows/Pharo14.yml) [![Pharo 15](https://github.com/koendehondt/hera-for-pharo/actions/workflows/Pharo15.yml/badge.svg)](https://github.com/koendehondt/hera-for-pharo/actions/workflows/Pharo15.yml) [![codecov](https://codecov.io/gh/koendehondt/hera-for-pharo/graph/badge.svg?token=TJ1JGZUBTM)](https://codecov.io/gh/koendehondt/hera-for-pharo)
 
 # Hera for Pharo
 
