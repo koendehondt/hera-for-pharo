@@ -33,9 +33,9 @@ HeraStepFilterCriteriaPresenter >> defaultLayout [
 	leftBox := SpBoxLayout newLeftToRight
 		hAlignStart;
 		vAlignCenter;
-		add: includeGivenStepsCheckBox width: 60;
-		add: includeWhenStepsCheckBox width: 60;
-		add: includeThenStepsCheckBox width: 60;
+		add: includeGivenStepsCheckBox expand: false;
+		add: includeWhenStepsCheckBox expand: false;
+		add: includeThenStepsCheckBox expand: false;
 		yourself.	
 	middleBox := SpBoxLayout newLeftToRight
 		vAlignCenter;
@@ -44,8 +44,8 @@ HeraStepFilterCriteriaPresenter >> defaultLayout [
 	rightBox := SpBoxLayout newLeftToRight
 		hAlignEnd;
 		vAlignCenter;
-		add: onlyDeprecatedStepsCheckBox width: 90;
-		add: onlyEmptyStepsCheckBox width: 90;
+		add: onlyDeprecatedStepsCheckBox expand: false;
+		add: onlyEmptyStepsCheckBox expand: false;
 		yourself.	
 	^ SpBoxLayout newLeftToRight
 		vAlignCenter;
@@ -60,19 +60,24 @@ HeraStepFilterCriteriaPresenter >> defaultLayout [
 HeraStepFilterCriteriaPresenter >> initializePresenters [
 
 	includeGivenStepsCheckBox := self newCheckBox
+		addStyle: 'stepTypeCheckBox';
 		label: 'Given';
 		yourself.
 	includeWhenStepsCheckBox := self newCheckBox
+		addStyle: 'stepTypeCheckBox';
 		label: 'When';
 		yourself.
 	includeThenStepsCheckBox := self newCheckBox
+		addStyle: 'stepTypeCheckBox';
 		label: 'Then';
 		yourself.
 	queryField := self newTextInput.
 	onlyDeprecatedStepsCheckBox := self newCheckBox
+		addStyle: 'stepFilterCheckBox';
 		label: 'Deprecated';
 		yourself.
 	onlyEmptyStepsCheckBox := self newCheckBox
+		addStyle: 'stepFilterCheckBox';
 		label: 'Empty';
 		yourself
 ]

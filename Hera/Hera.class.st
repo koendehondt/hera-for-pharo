@@ -34,7 +34,7 @@ Hera class >> browseReferencesTo: aStepMethod inScope: scope [
 		yourself.
 	stepFinder hasReferences
 		ifTrue: [
-			HeraStepReferencesBrowser new
+			(HeraStepReferencesBrowser newApplication: HeraApplication new)
 				stepFinder: stepFinder;
 				browseReferences;
 				open ]

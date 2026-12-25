@@ -38,10 +38,10 @@ HeraRunnerResultSummary >> defaultLayout [
 		add: startTime;
 		yourself.
 	countsBox := SpBoxLayout newLeftToRight
-		add: totalCount width: 50;
-		add: passedCount width: 50;
-		add: failedCount width: 50;
-		add: errorCount width: 50;
+		add: totalCount expand: false;
+		add: passedCount expand: false;
+		add: failedCount expand: false;
+		add: errorCount expand: false;
 		yourself.
 	^ SpBoxLayout newLeftToRight
 		spacing: 10;

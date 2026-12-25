@@ -143,7 +143,7 @@ HeraFeatureSelector >> browseSelectionInClassesAndFeatures [
 { #category : 'actions' }
 HeraFeatureSelector >> browseSteps [
 
-	HeraStepBrowser new
+	(self instantiate: HeraStepBrowser)
 		scope: self scope;
 		open
 ]
@@ -195,32 +195,21 @@ HeraFeatureSelector >> featureSelectionChanged [
 { #category : 'layout' }
 HeraFeatureSelector >> globalToolbar [
 
-	| manageGroup browseGroup runGroup |
-	manageGroup := SpBoxLayout newLeftToRight
-		spacing: 10;
-		add: addAcceptanceTestClassButton width: 40;
-		add: addFeatureButton width: 40;
-		add: browseStepsButton width: 40;
-		add: browseButton width: 40;
-		yourself.
-	runGroup := SpBoxLayout newLeftToRight
-		spacing: 10;
-		add: runSelectedFeaturesButton width: 40;
-		add: stepSelectedFeaturesButton width: 40;
-		add: debugSelectedFeaturesButton width: 40;
-		add: runAllFeaturesButton width: 40;
-		add: tags;
-		yourself.
-	browseGroup := SpBoxLayout newLeftToRight
-		spacing: 10;
-		hAlignEnd;
-		add: saveFeaturesButton width: 40;
-		add: documentationButton width: 40;
-		yourself.
 	^ SpBoxLayout newLeftToRight
-		add: manageGroup width: 220;
-		add: runGroup;
-		add: browseGroup width: 120;
+		spacing: 10;
+		add: addAcceptanceTestClassButton expand: false;
+		add: addFeatureButton expand: false;
+		add: browseStepsButton expand: false;
+		add: browseButton expand: false;
+		add: self newGroupSpacer expand: false;
+		add: runSelectedFeaturesButton expand: false;
+		add: stepSelectedFeaturesButton expand: false;
+		add: debugSelectedFeaturesButton expand: false;
+		add: runAllFeaturesButton expand: false;
+		add: tags;
+		add: self newGroupSpacer expand: false;
+		add: saveFeaturesButton expand: false;
+		add: documentationButton expand: false;
 		yourself
 ]
 
@@ -266,41 +255,49 @@ HeraFeatureSelector >> heraPresenterAt: aPresenterName ifAbsent: absentBlock [
 HeraFeatureSelector >> initializeGlobalToolbarButtons [
 
 	addAcceptanceTestClassButton := self newButton
+		addStyle: 'toolbarButton';
 		help: 'Add acceptance test class';
 		iconName: #add;
 		action: [ self addAcceptanceTestClass ];
 		yourself.
 	addFeatureButton := self newButton
+		addStyle: 'toolbarButton';
 		help: 'Add feature';
 		icon: (Hera settings iconNamed: #addFeature);
 		action: [ self addFeature ];
 		yourself.
 	browseStepsButton := self newButton
+		addStyle: 'toolbarButton';
 		help: 'Browse steps';
 		icon: (Hera settings iconNamed: #book);
 		action: [ self browseSteps ];
 		yourself.
 	browseButton := self newButton
+		addStyle: 'toolbarButton';
 		help: 'Browse selected class or feature';
 		iconName: #nautilus;
 		action: [ self browseSelectionInClassesAndFeatures ];
 		yourself.
 	runSelectedFeaturesButton := self newButton
+		addStyle: 'toolbarButton';
 		help: 'Run selected features';
 		icon: (Hera settings iconNamed: #run);
 		action: [ self runSelectedFeatures ];
 		yourself.
 	stepSelectedFeaturesButton := self newButton
+		addStyle: 'toolbarButton';
 		help: 'Step selected features';
 		icon: (Hera settings iconNamed: #runAndPause);
 		action: [ self stepSelectedFeatures ];
 		yourself.
 	debugSelectedFeaturesButton := self newButton
+		addStyle: 'toolbarButton';
 		help: 'Debug selected features';
 		iconName: #bug;
 		action: [ self debugSelectedFeatures ];
 		yourself.
 	runAllFeaturesButton := self newButton
+		addStyle: 'toolbarButton';
 		help: 'Run all features';
 		icon: (Hera settings iconNamed: #runAll);
 		action: [ self runAllFeatures ];
@@ -309,11 +306,13 @@ HeraFeatureSelector >> initializeGlobalToolbarButtons [
 		placeholder: 'Tags';
 		yourself.
 	saveFeaturesButton := self newButton
+		addStyle: 'toolbarButton';
 		help: 'Save features';
 		icon: (Hera settings iconNamed: #saveFeatures);
 		action: [ self saveFeatures ];
 		yourself.
 	documentationButton := self newButton
+		addStyle: 'toolbarButton';
 		help: 'Documentation & examples';
 		icon: (Hera settings iconNamed: #help);
 		action: [ self openDocumentation ];
@@ -385,6 +384,14 @@ HeraFeatureSelector >> isRunSelectedFeaturesButtonEnabled [
 HeraFeatureSelector >> isStepSelectedFeaturesButtonEnabled [
 
 	^ stepSelectedFeaturesButton isEnabled
+]
+
+{ #category : 'private' }
+HeraFeatureSelector >> newGroupSpacer [
+
+	^ (self instantiate: HeraSpacer)
+		addStyle: 'groupSpacer';
+		yourself
 ]
 
 { #category : 'actions' }

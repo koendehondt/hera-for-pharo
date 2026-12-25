@@ -135,10 +135,10 @@ HeraRunner >> defaultLayout [
 	| controls feedback |
 	controls := SpBoxLayout newHorizontal
 		spacing: 10;
-		add: continueButton width: 30;
-		add: stepOverScenarioButton width: 30;
-		add: stepOverButton width: 30;
-		add: restartButton width: 30;
+		add: continueButton expand: false;
+		add: stepOverScenarioButton expand: false;
+		add: stepOverButton expand: false;
+		add: restartButton expand: false;
 		add: self newLabel width: 30;
 		add: resultSummary expand: true;
 		yourself.
@@ -241,21 +241,25 @@ HeraRunner >> initialize [
 HeraRunner >> initializeButtonPresenters [
 
 	continueButton := self newButton
+		addStyle: 'runnerButton';
 		iconName: #go;
 		action: [ self continue ];
 		help: 'Continue';
 		yourself.
 	stepOverScenarioButton := self newButton
+		addStyle: 'runnerButton';
 		iconName: #over;
 		action: [ self stepOverScenario ];
 		help: 'Step until end of scenario';
 		yourself.
 	stepOverButton := self newButton
+		addStyle: 'runnerButton';
 		iconName: #into;
 		action: [ self stepOver ];
 		help: 'Step';
 		yourself.
 	restartButton := self newButton
+		addStyle: 'runnerButton';
 		iconName: #restart;
 		action: [ self restart ];
 		help: 'Restart';

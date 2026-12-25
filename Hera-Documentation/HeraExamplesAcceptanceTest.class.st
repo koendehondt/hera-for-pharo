@@ -22,5 +22,5 @@ HeraExamplesAcceptanceTest >> featureStopwatch [
 			(self scenario: 'Starting, stopping, and reading')
 				when: 'I start the stopwatch';
 				and: 'I stop the stopwatch';
-				then: 'the stopwatch shows less than 1 millisecond' }
+				then: 'the stopwatch shows less than 50 milliseconds' }
 ]

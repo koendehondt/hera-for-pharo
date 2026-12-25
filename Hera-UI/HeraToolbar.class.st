@@ -9,13 +9,18 @@ Class {
 { #category : 'accessing' }
 HeraToolbar >> addButton: aButton [
 
-	self layout add: aButton width: 24
+	aButton addStyle: 'small'.
+	self layout add: aButton expand: false
 ]
 
 { #category : 'accessing' }
 HeraToolbar >> addSpacer [
 
-	self layout add: (self instantiate: HeraSpacer) width: 30
+	| spacer |
+	spacer := (self instantiate: HeraSpacer)
+		addStyle: 'buttonSpacer';
+		yourself.
+	self layout add: spacer expand: false
 ]
 
 { #category : 'accessing' }

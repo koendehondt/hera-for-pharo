@@ -174,7 +174,7 @@ HeraScriptEditor >> defaultLayout [
 
 	^ SpBoxLayout newVertical
 		spacing: 5;
-		add: toolbar height: 24;
+		add: toolbar expand: false;
 		add: script;
 		yourself
 ]

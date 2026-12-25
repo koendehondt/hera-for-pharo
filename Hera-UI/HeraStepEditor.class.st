@@ -61,7 +61,7 @@ HeraStepEditor >> defaultLayout [
 		yourself.
 	^ SpBoxLayout newVertical
 		spacing: 5;
-		add: toolbar height: 24;
+		add: toolbar expand: false;
 		add: definition expand: false;
 		add: code;
 		add: methodInfo expand: false;
