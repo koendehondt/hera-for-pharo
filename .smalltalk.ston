@@ -12,6 +12,9 @@ SmalltalkCISpec {
 			#format : #lcov
 		}
 	},
+  #preTesting : [
+    'scripts/stopUIProcess.st'
+  ],
   #postTesting : [
     'scripts/runHeraSelfAcceptanceTests.st'
   ]
