@@ -12,6 +12,22 @@ HeraScriptEditorTestCase >> describedClass [
 	^ HeraScriptEditor
 ]
 
+{ #category : 'helpers' }
+HeraScriptEditorTestCase >> openOnSigningInFeature [
+
+	subject model: (HeraFeatureMethodItem new
+		acceptanceTestClass: HeraAcceptanceTestWithPassForTesting;
+		featureMethodSelector: #signingInFeature).
+	subject build.
+	subject setupAfterOpening
+]
+
+{ #category : 'helpers' }
+HeraScriptEditorTestCase >> selectionIntervalInTextArea [
+
+	^ (subject heraPresenterAt: 'Script' ifAbsent: [ nil ]) adapter widget textArea selectionInterval
+]
+
 { #category : 'tests' }
 HeraScriptEditorTestCase >> testButtonEnablementAfterTextChange [
 
@@ -49,6 +65,18 @@ HeraScriptEditorTestCase >> testInitialButtonEnablement [
 ]
 
 { #category : 'tests' }
+HeraScriptEditorTestCase >> testScriptMenuGroup [
+
+	| rootGroup actions |
+	rootGroup := SpActionGroup new beRoot.
+	subject addScriptMenuGroupTo: rootGroup.
+	self assert: rootGroup entries size equals: 1.
+	actions := rootGroup entries first entries.
+	self assert: (actions collect: [ :each | each name ]) asArray equals: #('References' 'Toggle line comment').
+	self assert: (actions collect: [ :each | each shortcutKey ]) asArray equals: { $n meta . $/ meta }
+]
+
+{ #category : 'tests' }
 HeraScriptEditorTestCase >> testThemeChangedKeepsScript [
 
 	| featureMethodItem |
@@ -73,4 +101,71 @@ HeraScriptEditorTestCase >> testThemeChangedWithoutModel [
 	self assert: subject text isEmpty.
 	self deny: subject isSaveButtonEnabled.
 	self deny: subject isCancelButtonEnabled
+]
+
+{ #category : 'tests' }
+HeraScriptEditorTestCase >> testToggleLineComment [
+
+	| originalScript position |
+	self openOnSigningInFeature.
+	originalScript := subject text asString.
+	position := originalScript indexOfSubCollection: 'When I enter my'.
+	subject selectionInterval: (position to: position - 1).
+	subject toggleLineComment.
+	self assert: subject text asString equals: (originalScript copyReplaceAll: 'When I enter my' with: '# When I enter my').
+	self assert: subject isSaveButtonEnabled.
+	subject toggleLineComment.
+	self assert: subject text asString equals: originalScript.
+	self deny: subject isSaveButtonEnabled
+]
+
+{ #category : 'tests' }
+HeraScriptEditorTestCase >> testToggleLineCommentCanBeUndone [
+
+	| originalScript position |
+	self openOnSigningInFeature.
+	originalScript := subject text asString.
+	position := originalScript indexOfSubCollection: 'When I enter my'.
+	subject selectionInterval: (position to: position - 1).
+	subject toggleLineComment.
+	self deny: subject text asString equals: originalScript.
+	subject undoLastEdit.
+	self assert: subject text asString equals: originalScript
+]
+
+{ #category : 'tests' }
+HeraScriptEditorTestCase >> testToggleLineCommentKeepsCaretAtEndOfLine [
+
+	| line position |
+	self openOnSigningInFeature.
+	line := 'When I enter my credentials'.
+	position := (subject text asString indexOfSubCollection: line) + line size.
+	subject selectionInterval: (position to: position - 1).
+	subject toggleLineComment.
+	self assert: self selectionIntervalInTextArea equals: (position + 2 to: position + 1).
+	subject toggleLineComment.
+	self assert: self selectionIntervalInTextArea equals: (position to: position - 1)
+]
+
+{ #category : 'tests' }
+HeraScriptEditorTestCase >> testToggleLineCommentKeepsSelection [
+
+	| script start stop |
+	self openOnSigningInFeature.
+	script := subject text asString.
+	start := script indexOfSubCollection: 'enter my'.
+	stop := (script indexOfSubCollection: 'press the' startingAt: start) + 4.
+	subject selectionInterval: (start to: stop).
+	2 timesRepeat: [ subject toggleLineComment ].
+	self assert: subject text asString equals: script.
+	self assert: self selectionIntervalInTextArea equals: (start to: stop)
+]
+
+{ #category : 'tests' }
+HeraScriptEditorTestCase >> testToggleLineCommentWithoutModel [
+
+	subject build.
+	subject setupAfterOpening.
+	subject toggleLineComment.
+	self assert: subject text isEmpty
 ]

@@ -32,22 +32,6 @@ HeraScriptEditor >> acceptanceTest [
 ]
 
 { #category : 'private - menus' }
-HeraScriptEditor >> addReferencesMenuGroupTo: parentGroup [
-
-		parentGroup addGroupWith: [ :group |
-			group
-				beDisplayedAsGroup;
-				addActionWith: [ :action |
-					action		
-						name: 'References';
-						description: 'Browse references to this step';
-						shortcutKey: $n meta;
-						iconProvider: Hera settings;
-						iconName: 'references';
-						action: [ self browseReferences ] ] ]
-]
-
-{ #category : 'private - menus' }
 HeraScriptEditor >> addRunMenuGroupTo: parentGroup [
 
 		parentGroup addGroupWith: [ :group |
@@ -74,6 +58,28 @@ HeraScriptEditor >> addRunMenuGroupTo: parentGroup [
 						shortcutKey: $d meta;
 						"actionEnabled: [ self hasSelectedFeature ];"
 						action: [ self debugScenario ] ] ]
+]
+
+{ #category : 'private - menus' }
+HeraScriptEditor >> addScriptMenuGroupTo: parentGroup [
+
+		parentGroup addGroupWith: [ :group |
+			group
+				beDisplayedAsGroup;
+				addActionWith: [ :action |
+					action
+						name: 'References';
+						description: 'Browse references to this step';
+						shortcutKey: $n meta;
+						iconProvider: Hera settings;
+						iconName: 'references';
+						action: [ self browseReferences ] ];
+				addActionWith: [ :action |
+					action
+						name: 'Toggle line comment';
+						description: 'Comment or uncomment the selected lines';
+						shortcutKey: $/ meta;
+						action: [ self toggleLineComment ] ] ]
 ]
 
 { #category : 'private' }
@@ -249,7 +255,7 @@ HeraScriptEditor >> installContextMenu [
 		actionsWith: [ :rootGroup |
 			self
 				addRunMenuGroupTo: rootGroup;
-				addReferencesMenuGroupTo: rootGroup ]
+				addScriptMenuGroupTo: rootGroup ]
 ]
 
 { #category : 'test api' }
@@ -451,6 +457,27 @@ HeraScriptEditor >> themeChanged [
 	 So lets force a change:"
 	self text: '' asText.
 	self model ifNotNil: [ :model | self text: model richScript ]
+]
+
+{ #category : 'actions' }
+HeraScriptEditor >> toggleLineComment [
+	"Edit the text area directly, instead of setting a new text, to keep the scroll position and to support undo."
+
+	script withAdapterDo: [ :textAdapter | | textArea toggler |
+		textArea := textAdapter widget textArea.
+		textArea canChangeText ifTrue: [
+			toggler := HeraLineCommentToggler new
+				text: textArea text
+				selection: textArea selectionInterval.
+			textArea
+				replaceFrom: toggler start to: toggler end + 1 with: toggler replacement;
+				selectFrom: toggler newSelection first to: toggler newSelection last ] ]
+]
+
+{ #category : 'test api' }
+HeraScriptEditor >> undoLastEdit [
+
+	script withAdapterDo: [ :textAdapter | textAdapter widget textArea editor undo ]
 ]
 
 { #category : 'private' }
