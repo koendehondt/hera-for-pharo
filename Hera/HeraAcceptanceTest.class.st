@@ -142,6 +142,13 @@ HeraAcceptanceTest >> copyForRunning [
 ]
 
 { #category : 'dsl' }
+HeraAcceptanceTest >> dataComment: aString [
+	"Answer a comment for a data table or a data tree."
+
+	^ HeraDataComment new text: aString
+]
+
+{ #category : 'dsl' }
 HeraAcceptanceTest >> dataTable: anArrayOfArrays [
 
 	^ HeraDataTable new data: anArrayOfArrays

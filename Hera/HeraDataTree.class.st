@@ -23,11 +23,14 @@ HeraDataTree >> = other [
 
 { #category : 'converting' }
 HeraDataTree >> asDataTreeWithResolvedParameters: parametersAndValues [
+	"Text between angle brackets in a comment is not a parameter."
 
-	| resolvedData |
-	resolvedData := self data collect: [ :treeItem | treeItem asTreeItemWithResolvedParameters: parametersAndValues ].
-	^ self copy data: resolvedData
-
+	| resolvedElements |
+	resolvedElements := self elements collect: [ :each |
+		each isHeraDataComment
+			ifTrue: [ each ]
+			ifFalse: [ each asTreeItemWithResolvedParameters: parametersAndValues ] ].
+	^ self copy data: resolvedElements
 ]
 
 { #category : 'converting' }
@@ -46,11 +49,14 @@ HeraDataTree >> collectDataTreeItemsFrom: anArrayOfAssociations [
 ]
 
 { #category : 'private' }
-HeraDataTree >> collectDataTreeItemsFrom: anArrayOfAssociations level: level in: aCollection [
+HeraDataTree >> collectDataTreeItemsFrom: anArrayOfAssociationsAndComments level: level in: aCollection [
 
-	anArrayOfAssociations do: [ :each |
-		aCollection add: (HeraDataTreeItem new level: level; text: each key).
-		self collectDataTreeItemsFrom: each value level: level + 1 in: aCollection ]
+	anArrayOfAssociationsAndComments do: [ :each |
+		each isHeraDataComment
+			ifTrue: [ aCollection add: each ]
+			ifFalse: [
+				aCollection add: (HeraDataTreeItem new level: level; text: each key).
+				self collectDataTreeItemsFrom: each value level: level + 1 in: aCollection ] ]
 ]
 
 { #category : 'accessing' }
@@ -60,9 +66,10 @@ HeraDataTree >> data [
 ]
 
 { #category : 'initialization' }
-HeraDataTree >> data: anArrayOfDataTreeItems [
+HeraDataTree >> data: anArrayOfDataTreeItemsAndComments [
 
-	data := anArrayOfDataTreeItems
+	elements := anArrayOfDataTreeItemsAndComments.
+	data := self withoutComments: anArrayOfDataTreeItemsAndComments
 ]
 
 { #category : 'private' }

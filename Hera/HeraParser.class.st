@@ -6,12 +6,24 @@ Class {
 		'currentToken',
 		'previousToken',
 		'parseError',
-		'parsedTags'
+		'parsedTags',
+		'parsedComments'
 	],
 	#category : 'Hera-Parser',
 	#package : 'Hera',
 	#tag : 'Parser'
 }
+
+{ #category : 'parsing - comments' }
+HeraParser >> addPreParsedCommentsTo: anExamplesDataTableAstNode [
+	"No step can follow the examples, so the comments after the last row are part of the examples."
+
+	| dataTable |
+	parsedComments ifEmpty: [ ^ self ].
+	dataTable := anExamplesDataTableAstNode dataTable.
+	anExamplesDataTableAstNode end: parsedComments last end.
+	dataTable data: dataTable elements , self consumePreParsedDataComments
+]
 
 { #category : 'parsing' }
 HeraParser >> commentNodeFrom: aCommentToken [
@@ -20,6 +32,21 @@ HeraParser >> commentNodeFrom: aCommentToken [
 		text: aCommentToken text allButFirst trimBoth;
 		start: aCommentToken start;
 		end: aCommentToken end
+]
+
+{ #category : 'parsing - comments' }
+HeraParser >> consumePreParsedComments [
+
+	| commentNodes |
+	commentNodes := parsedComments.
+	parsedComments := #().
+	^ commentNodes
+]
+
+{ #category : 'parsing - comments' }
+HeraParser >> consumePreParsedDataComments [
+
+	^ self consumePreParsedComments collect: [ :each | HeraDataComment new text: each text ]
 ]
 
 { #category : 'parsing - tags' }
@@ -99,6 +126,7 @@ HeraParser >> initializeParserWith: aTextOrString [
 
 	scanner := HeraScanner on: (ReadStream on: aTextOrString asString).
 	parsedTags := #().
+	parsedComments := #().
 	currentToken := HeraEndOfLineToken new start: 1
 ]
 
@@ -149,24 +177,28 @@ HeraParser >> parseComment [
 
 { #category : 'parsing' }
 HeraParser >> parseDataTableAs: dataTableAstNodeClass [
+	"The first token has already been read, and so have the comments before it. Answer nil when it is not a DataTableToken.
+	The comments after the last row are not part of the data table."
 
-	"DataTableToken has already been read."
-	| rows rowSizes end start |
-	start := currentToken start.
+	| elements rowSizes end start |
+	currentToken isDataTableToken ifFalse: [ ^ nil ].
+	start := self startOfData.
 	rowSizes := Set new.
-	rows := OrderedCollection new.
+	elements := OrderedCollection new.
 	[ currentToken isDataTableToken ] whileTrue: [ | cellValues |
 		cellValues := self dataValuesFrom: currentToken.
 		rowSizes add: cellValues size.
-		rows add: cellValues.
+		elements
+			addAll: self consumePreParsedDataComments;
+			add: cellValues.
 		end := currentToken end.
 		self skipEndOfLineToken.
-		self skipEmptyLines ].
-	rows ifEmpty: [ ^ nil ].
+		self skipEmptyLines.
+		self preParseComments ].
 	rowSizes size > 1 ifTrue: [
 		self parseError: 'Data table has missing cells' from: start to: end ].
 	^ dataTableAstNodeClass new
-		dataTable: (HeraDataTable new data: rows asArray);
+		dataTable: (HeraDataTable new data: elements asArray);
 		start: start;
 		end: end
 ]
@@ -179,23 +211,29 @@ HeraParser >> parseDataTableStepArgument [
 
 { #category : 'parsing' }
 HeraParser >> parseDataTreeStepArgument [
+	"DataTreeToken has already been read, and so have the comments before it.
+	The comments after the last item are not part of the data tree."
 
-	"DataTreeToken has already been read."
-	| dataTreeItems end start firstToken lastToken |
+	| elements dataTreeItems end start firstToken lastToken |
 	firstToken := currentToken.
-	start := currentToken start.
+	start := self startOfData.
+	elements := OrderedCollection new.
 	dataTreeItems := OrderedCollection new.
-	[ currentToken isDataTreeToken ] whileTrue: [
-		dataTreeItems add: (self dataTreeItemFrom: currentToken).
+	[ currentToken isDataTreeToken ] whileTrue: [ | dataTreeItem |
+		dataTreeItem := self dataTreeItemFrom: currentToken.
+		dataTreeItems add: dataTreeItem.
+		elements
+			addAll: self consumePreParsedDataComments;
+			add: dataTreeItem.
 		end := currentToken end.
 		lastToken := currentToken.
 		self skipEndOfLineToken.
-		self skipEmptyLines ].
-	dataTreeItems ifEmpty: [ ^ nil ].
+		self skipEmptyLines.
+		self preParseComments ].
 	self validateDataTreeItems: dataTreeItems onErrorDo: [ :message |
 		self parseError: message from: firstToken start to: lastToken end ].
 	^ HeraDataTreeStepArgumentAstNode new
-		dataTree: (HeraDataTree new data: dataTreeItems asArray);
+		dataTree: (HeraDataTree new data: elements asArray);
 		start: start;
 		end: end
 ]
@@ -254,24 +292,21 @@ HeraParser >> parseError: aString from: sourceStartIndex to: sourceEndIndex [
 { #category : 'parsing' }
 HeraParser >> parseExamples [
 
-	| start end |
+	| start end examplesDataTable |
 	currentToken isExamplesToken ifFalse: [ ^ nil ].
 	start := currentToken start.
 	end := currentToken end.
 	self skipEndOfLineToken.
 	scanner skipWhiteSpace.
 	self skipEmptyLines.
-	^ (self parseDataTableAs: HeraExamplesDataTableAstNode)
-		ifNil: [
-			HeraExamplesAstNode new
-				examplesDataTable: (HeraExamplesDataTableAstNode new dataTable: HeraDataTable new; start: end; end: end);
-				start: start;
-				end: end ]
-		ifNotNil: [ :examplesDataTable |
-			HeraExamplesAstNode new
-				examplesDataTable: examplesDataTable;
-				start: start;
-				end: examplesDataTable end ]
+	self preParseComments.
+	examplesDataTable := (self parseDataTableAs: HeraExamplesDataTableAstNode)
+		ifNil: [ HeraExamplesDataTableAstNode new dataTable: HeraDataTable new; start: end; end: end ].
+	self addPreParsedCommentsTo: examplesDataTable.
+	^ HeraExamplesAstNode new
+		examplesDataTable: examplesDataTable;
+		start: start;
+		end: examplesDataTable end
 ]
 
 { #category : 'parsing' }
@@ -420,8 +455,8 @@ HeraParser >> parseScenarios [
 
 { #category : 'parsing' }
 HeraParser >> parseStep [
-
 	"The step token has already been read."
+
 	| stepNode description stepToken |
 	stepNode := currentToken stepAstNodeClass new.
 	stepToken := currentToken.
@@ -436,6 +471,7 @@ HeraParser >> parseStep [
 	self skipEndOfLineToken.
 	scanner skipWhiteSpace.
 	self skipEmptyLines.
+	self preParseComments.
 	self parseStepArgument ifNotNil: [ :argumentAstNode |
 		stepNode
 			argument: argumentAstNode;
@@ -445,10 +481,10 @@ HeraParser >> parseStep [
 
 { #category : 'parsing' }
 HeraParser >> parseStepArgument [
+	"The first token has already been read, and so have the comments before it. Comments are not allowed before a doc string."
 
-	"The first token has already been read."
 	currentToken isDataTableToken ifTrue: [ ^ self parseDataTableStepArgument ].
-	currentToken isDocStringToken ifTrue: [ ^ self parseDocStringStepArgument ].
+	(currentToken isDocStringToken and: [ parsedComments isEmpty ]) ifTrue: [ ^ self parseDocStringStepArgument ].
 	currentToken isDataTreeToken ifTrue: [ ^ self parseDataTreeStepArgument ].
 	^ nil
 ]
@@ -459,12 +495,14 @@ HeraParser >> parseStepsRestricted: aBlock [
 	| stepNodes |
 	currentToken isEndOfLineToken ifTrue: [ self skipEmptyLines ].
 	stepNodes := OrderedCollection new.
-	[ currentToken isStepToken or: [ currentToken isCommentToken ] ] whileTrue: [ | stepNode |
+	[ currentToken isStepToken or: [ currentToken isCommentToken ] ] whileTrue: [
 		aBlock value: currentToken.
-		stepNode := currentToken isCommentToken
-			ifTrue: [ self parseComment ]
-			ifFalse: [ self parseStep ].
-		stepNodes add: stepNode.
+		currentToken isCommentToken
+			ifTrue: [ stepNodes add: self parseComment ]
+			ifFalse: [
+				stepNodes
+					add: self parseStep;
+					addAll: self consumePreParsedComments ].
 		currentToken isEndOfLineToken ifTrue: [ self skipEmptyLines ] ].
 	(currentToken isEndOfFileToken or: [ currentToken isRuleToken or: [ currentToken isTagToken or: [ currentToken isScenarioToken or: [ currentToken isScenarioOutlineToken or: [ currentToken isExamplesToken ] ] ] ] ])
 		ifFalse: [ self parseError: 'Step, step argument, or scenario expected' from: currentToken start to: currentToken end ].
@@ -484,6 +522,16 @@ HeraParser >> parseTags [
 		self nextToken.
 		start := scanner position ].
 	^ tags asArray
+]
+
+{ #category : 'parsing - comments' }
+HeraParser >> preParseComments [
+	"Parse the comments at the current position. The next token decides whether they belong to a data table, a data tree, or the steps."
+
+	| commentNodes |
+	commentNodes := OrderedCollection new.
+	[ currentToken isCommentToken ] whileTrue: [ commentNodes add: self parseComment ].
+	parsedComments := commentNodes
 ]
 
 { #category : 'parsing - tags' }
@@ -553,6 +601,13 @@ HeraParser >> skipEndOfLineToken [
 	currentToken isEndOfLineToken ifTrue: [ ^ self ].
 	self flag: 'This is an internal errror. It should not bubble up to the user of the receiver.'.
 	self parseError: 'End of line expected' from: currentToken start to: currentToken end
+]
+
+{ #category : 'parsing' }
+HeraParser >> startOfData [
+	"Answer the start of a data table or a data tree, including the comments before its first row."
+
+	^ (parsedComments ifEmpty: [ currentToken ] ifNotEmpty: [ parsedComments first ]) start
 ]
 
 { #category : 'parsing' }

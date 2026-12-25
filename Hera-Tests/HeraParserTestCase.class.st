@@ -24,6 +24,13 @@ HeraParserTestCase >> describedClass [
 ]
 
 { #category : 'helpers' }
+HeraParserTestCase >> elementTextsOf: aStructuredData [
+	"Answer the text of every comment, and nil for every row."
+
+	^ aStructuredData elements collect: [ :each | each isHeraDataComment ifTrue: [ each text ] ] as: Array
+]
+
+{ #category : 'helpers' }
 HeraParserTestCase >> parseFeature: aScript [
 
 	subject initializeParserWith: aScript.
@@ -178,6 +185,21 @@ HeraParserTestCase >> testParseCommentAfterDataTable [
 ]
 
 { #category : 'tests - comments' }
+HeraParserTestCase >> testParseCommentBeforeDocStringIsNotAllowed [
+
+	| ast |
+	ast := self parseFeature: 'Feature: With comments
+	Scenario: Commented
+		Given a text
+			# A comment
+			"""
+			Text
+			"""'.
+	self assert: ast isNil.
+	self assert: subject parseError messageText equals: 'Step, step argument, or scenario expected'
+]
+
+{ #category : 'tests - comments' }
 HeraParserTestCase >> testParseCommentBeforeNextScenario [
 	"Comments belong to the scenario that precedes them."
 
@@ -278,6 +300,76 @@ HeraParserTestCase >> testParseCommentsInBackgroundOfRule [
 	self assert: rule background steps size equals: 2.
 	self assert: rule background steps first text equals: 'First'.
 	self assert: rule scenarios size equals: 1
+]
+
+{ #category : 'tests - comments' }
+HeraParserTestCase >> testParseCommentsInDataTable [
+
+	| steps table |
+	steps := self stepsOfScenarioWithLines: #('Given a table' '# First' '' '# Second' '| # x |' '' '# Third' '| 1 |' '# Last' 'Then another step').
+	self assert: (steps collect: [ :each | each class ]) asArray equals: { HeraGivenAstNode . HeraCommentAstNode . HeraThenAstNode }.
+	table := steps first argument dataTable.
+	self assert: table rows equals: { { '# x' } . { '1' } }.
+	self assert: (self elementTextsOf: table) equals: #('First' 'Second' nil 'Third' nil).
+	self assert: steps second text equals: 'Last'
+]
+
+{ #category : 'tests - comments' }
+HeraParserTestCase >> testParseCommentsInDataTableOfBackground [
+
+	| background |
+	background := (self parseFeature: 'Feature: With comments
+	Background:
+		Given a table
+			# First
+			| 1 |
+			# Last
+
+	Scenario: One
+		When another step') background.
+	self assert: background steps size equals: 2.
+	self assert: (self elementTextsOf: background steps first argument dataTable) equals: #('First' nil).
+	self assert: background steps second text equals: 'Last'
+]
+
+{ #category : 'tests - comments' }
+HeraParserTestCase >> testParseCommentsInDataTree [
+
+	| steps tree |
+	steps := self stepsOfScenarioWithLines: #('Given a tree' '# First' '> a' '# Second' '' '>> b' '# Last' '# Really' 'Then another step').
+	self assert: (steps collect: [ :each | each class ]) asArray equals: { HeraGivenAstNode . HeraCommentAstNode . HeraCommentAstNode . HeraThenAstNode }.
+	tree := steps first argument dataTree.
+	self assert: tree data size equals: 2.
+	self assert: (self elementTextsOf: tree) equals: #('First' nil 'Second' nil)
+]
+
+{ #category : 'tests - comments' }
+HeraParserTestCase >> testParseCommentsInExamples [
+
+	| ast outline |
+	ast := self parseFeature: 'Feature: With comments
+	Scenario Outline: Buying <fruit>
+		When I buy <fruit>
+
+		Examples:
+			# First
+			| fruit  |
+			# Second
+			| apples |
+			# | pears |
+			# Last
+
+	@tag
+	Scenario: Two
+		Given a step'.
+	self assert: ast scenarios size equals: 2.
+	self assert: ast scenarios second tags size equals: 1.
+	outline := ast scenarios first.
+	self assert: outline steps size equals: 1.
+	self assert: outline examples examplesDataTable dataTable rows equals: { { 'fruit' } . { 'apples' } }.
+	self
+		assert: (self elementTextsOf: outline examples examplesDataTable dataTable)
+		equals: #('First' nil 'Second' nil '| pears |' 'Last')
 ]
 
 { #category : 'tests - comments' }
@@ -419,6 +511,23 @@ HeraParserTestCase >> testParseDataTableBeforeScenario [
 	self assert: secondScenarioNode steps isEmpty.
 	self assert: secondScenarioNode start equals: 186.
 	self assert: secondScenarioNode end equals: 204
+]
+
+{ #category : 'tests - comments' }
+HeraParserTestCase >> testParseDataTablePositionWithComments [
+	"A comment before the first row is part of the table. A comment after the last row is not."
+
+	| script step |
+	script := 'Feature: With comments
+	Scenario: Commented
+		Given a table
+			# First
+			| 1 |
+			# Last'.
+	step := (self parseFeature: script) scenarios first steps first.
+	self assert: ((script copyFrom: step argument start to: step argument end) beginsWith: '# First').
+	self assert: ((script copyFrom: step argument start to: step argument end) endsWith: '| 1 |').
+	self assert: step end equals: step argument end
 ]
 
 { #category : 'tests - data table' }
@@ -947,6 +1056,20 @@ HeraParserTestCase >> testParseEmptyFeature [
 	self assert: ast title start equals: 10.
 	self assert: ast title end equals: 19.
 	self assert: ast description isNil
+]
+
+{ #category : 'tests - comments' }
+HeraParserTestCase >> testParseExamplesWithOnlyComments [
+
+	| table |
+	table := (self parseFeature: 'Feature: With comments
+	Scenario Outline: Buying fruit
+		When I buy fruit
+
+		Examples:
+			# | fruit |') scenarios first examples examplesDataTable dataTable.
+	self assert: table isEmpty.
+	self assert: (self elementTextsOf: table) equals: #('| fruit |')
 ]
 
 { #category : 'tests - feature' }

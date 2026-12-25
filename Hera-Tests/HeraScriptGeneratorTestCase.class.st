@@ -633,6 +633,54 @@ HeraScriptGeneratorTestCase >> testGeneratedScriptWithCommentsInBackground [
 ]
 
 { #category : 'tests' }
+HeraScriptGeneratorTestCase >> testGeneratedScriptWithCommentsInDataTable [
+
+	| script position commentColor |
+	subject visit: HeraAcceptanceTestWithCommentsForTesting new featureWithCommentsInData.
+	script := subject generatedScript.
+	self assert: script string trimRight equals: 'Feature: With comments in data
+
+	Scenario: Commented data
+		Given a table
+			# First comment, longer than the rows
+			| name |
+			# Second comment
+			| Ann  |
+		And a tree
+			# Third comment
+			>  Ann
+			# Fourth comment
+			>>   Bob
+		# Last comment'.
+	commentColor := TextColor color: (Color fromHexString: '8B949E').
+	#('# First' '# Second' '# Third' '# Fourth') do: [ :each |
+		position := script string indexOfSubCollection: each.
+		self assert: ((script attributesAt: position) includes: commentColor) ].
+	#('| Ann' '>  Ann') do: [ :each |
+		position := script string indexOfSubCollection: each.
+		self deny: ((script attributesAt: position) includes: commentColor) ]
+]
+
+{ #category : 'tests' }
+HeraScriptGeneratorTestCase >> testGeneratedScriptWithCommentsInExamples [
+
+	| outline |
+	outline := HeraScenarioOutline new
+		title: 'Buying <fruit>';
+		when: 'I buy <fruit>';
+		examples: (HeraDataTable new data: { { 'fruit' } . { 'apples' } . (HeraDataComment new text: '| pears |') }).
+	subject visit: outline.
+	self assert: subject generatedScript string equals: '
+Scenario Outline: Buying <fruit>
+	When I buy <fruit>
+
+	Examples:
+		| fruit  |
+		| apples |
+		# | pears |'
+]
+
+{ #category : 'tests' }
 HeraScriptGeneratorTestCase >> testGeneratedScriptWithCommentsInScenarioOutline [
 
 	| outline |
@@ -688,6 +736,23 @@ HeraScriptGeneratorTestCase >> testGeneratedScriptWithEmptyDocString [
 	feature := HeraAcceptanceTestExamplesForTesting new featureWithEmptyDocString.
 	subject visit: feature.
 	self assertText: subject generatedScript equals: self expectedGeneratedScriptWithEmptyDocString
+]
+
+{ #category : 'tests' }
+HeraScriptGeneratorTestCase >> testGeneratedScriptWithOnlyCommentsInExamples [
+
+	| outline |
+	outline := HeraScenarioOutline new
+		title: 'Buying fruit';
+		when: 'I buy fruit';
+		examples: (HeraDataTable new data: { HeraDataComment new text: '| fruit |' }).
+	subject visit: outline.
+	self assert: subject generatedScript string equals: '
+Scenario Outline: Buying fruit
+	When I buy fruit
+
+	Examples:
+		# | fruit |'
 ]
 
 { #category : 'tests' }

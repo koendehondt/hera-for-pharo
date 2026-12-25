@@ -60,23 +60,18 @@ HeraScriptGenerator >> nextPutDataTable: aDataTable [
 
 	| columnWidths data |
 	data := aDataTable data.
-	data ifEmpty: [ ^ self ].
-	columnWidths := Array new: data first size withAll: 0.
+	columnWidths := data ifEmpty: [ #() ] ifNotEmpty: [ Array new: data first size withAll: 0 ].
 	data do: [ :eachRow |
 		eachRow withIndexDo: [ :eachDatum :index |
 			columnWidths at: index put: ((columnWidths at: index) max: eachDatum size) ] ].
-	stream withAttribute: (TextColor color: syntaxTheme tableColor) do: [
-		data withIndexDo: [ :eachRow :rowIndex |
-			rowIndex > 1 ifTrue: [ stream cr ].
+	self nextPutElementsOf: aDataTable withRowsDo: [ :eachRow |
+		stream nextPut: $|.
+		eachRow withIndexDo: [ :eachDatum :columnIndex |
 			stream
-				tab: indentation;
-				nextPut: $|.
-			eachRow withIndexDo: [ :eachDatum :columnIndex |
-				stream
-					space;
-					nextPutAll: (eachDatum padRightTo: (columnWidths at: columnIndex));
-					space;
-					nextPut: $| ] ] ]
+				space;
+				nextPutAll: (eachDatum padRightTo: (columnWidths at: columnIndex));
+				space;
+				nextPut: $| ] ]
 ]
 
 { #category : 'streaming' }
@@ -84,15 +79,12 @@ HeraScriptGenerator >> nextPutDataTree: aDataTree [
 
 	| deepestLevel |
 	deepestLevel := aDataTree deepestLevel.
-	stream withAttribute: (TextColor color: syntaxTheme tableColor) do: [
-		aDataTree data withIndexDo: [ :each :index |
-			(each level = 1 and: [ index = 1]) ifFalse: [ stream cr ].
-			stream
-				tab: indentation;
-				nextPutAll: ((String new: each level withAll: $>) padRightTo: deepestLevel with: Character space);
-				space;
-				nextPutAll: (String new: (each level - 1) * 2 withAll: Character space);
-				nextPutAll: each text ] ]
+	self nextPutElementsOf: aDataTree withRowsDo: [ :each |
+		stream
+			nextPutAll: ((String new: each level withAll: $>) padRightTo: deepestLevel with: Character space);
+			space;
+			nextPutAll: (String new: (each level - 1) * 2 withAll: Character space);
+			nextPutAll: each text ]
 ]
 
 { #category : 'streaming' }
@@ -106,6 +98,20 @@ HeraScriptGenerator >> nextPutDocString: aDocString [
 		stream
 			crtab: indentation;
 			nextPutAll: '"""' ]
+]
+
+{ #category : 'private' }
+HeraScriptGenerator >> nextPutElementsOf: aStructuredData withRowsDo: aBlock [
+
+	| tableColor |
+	tableColor := TextColor color: syntaxTheme tableColor.
+	aStructuredData elements withIndexDo: [ :each :index |
+		stream withAttribute: tableColor do: [
+			index > 1 ifTrue: [ stream cr ].
+			stream tab: indentation ].
+		each isHeraDataComment
+			ifTrue: [ self nextPutComment: each text ]
+			ifFalse: [ stream withAttribute: tableColor do: [ aBlock value: each ] ] ]
 ]
 
 { #category : 'streaming' }
@@ -341,7 +347,7 @@ HeraScriptGenerator >> visitScenarioOutline: aScenarioOutline [
 	 aScenarioOutline examples ifNotNil: [ :dataTable |
 		stream cr; crtab: indentation.
 		self nextPutKeyword: 'Examples:'.
-		dataTable isEmpty ifFalse: [
+		dataTable elements ifNotEmpty: [
 			stream cr.
 			self increaseIndentation.
 			self nextPutDataTable: dataTable.

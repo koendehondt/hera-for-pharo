@@ -36,6 +36,27 @@ HeraAcceptanceTestWithCommentsForTesting >> featureWithCommentsInBackground [
 ]
 
 { #category : 'features' }
+HeraAcceptanceTestWithCommentsForTesting >> featureWithCommentsInData [
+
+	<heraFeature: 'With comments in data'>
+
+	^ (self feature: 'With comments in data')
+		scenarios: {
+			(self scenario: 'Commented data')
+				given: 'a table' with: (self dataTable: {
+					(self dataComment: 'First comment, longer than the rows') .
+					{ 'name' } .
+					(self dataComment: 'Second comment') .
+					{ 'Ann' } });
+				and: 'a tree' with: (self dataTree: {
+					(self dataComment: 'Third comment') .
+					'Ann' -> {
+						(self dataComment: 'Fourth comment') .
+						'Bob' -> { } } });
+				comment: 'Last comment' }
+]
+
+{ #category : 'features' }
 HeraAcceptanceTestWithCommentsForTesting >> featureWithOnlyComments [
 
 	<heraFeature: 'With only comments'>
@@ -44,6 +65,22 @@ HeraAcceptanceTestWithCommentsForTesting >> featureWithOnlyComments [
 		scenarios: {
 			(self scenario: 'Scenario without steps')
 				comment: 'Given I am ready' }
+]
+
+{ #category : 'steps' }
+HeraAcceptanceTestWithCommentsForTesting >> stepATable: aDataTable [
+
+	<heraStepDefinition: #(Given 'a table')>
+
+	self assert: aDataTable rows equals: { { 'name' } . { 'Ann' } }
+]
+
+{ #category : 'steps' }
+HeraAcceptanceTestWithCommentsForTesting >> stepATree: aDataTree [
+
+	<heraStepDefinition: #(And 'a tree')>
+
+	self assert: aDataTree data size equals: 2
 ]
 
 { #category : 'steps' }

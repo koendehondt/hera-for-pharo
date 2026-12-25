@@ -22,6 +22,16 @@ HeraDataTableTestCase >> initializeSubject [
 		{ 'Jane' . 'jane@testing.org' } }
 ]
 
+{ #category : 'private' }
+HeraDataTableTestCase >> tableWithComments [
+
+	^ self describedClass new data: {
+		(HeraDataComment new text: 'First <name>') .
+		{ 'Name' } .
+		(HeraDataComment new text: 'Second') .
+		{ 'John' } }
+]
+
 { #category : 'tests' }
 HeraDataTableTestCase >> testAsArray [
 
@@ -103,9 +113,40 @@ HeraDataTableTestCase >> testColumnHeaders [
 ]
 
 { #category : 'tests' }
+HeraDataTableTestCase >> testCommentsAreNotData [
+
+	| table |
+	table := self tableWithComments.
+	self assert: table data equals: { { 'Name' } . { 'John' } }.
+	self assert: table rows equals: { { 'Name' } . { 'John' } }.
+	self assert: table columnHeaders equals: { 'Name' }.
+	self assert: table asArray equals: { 'Name' . 'John' }.
+	self assert: table elements size equals: 4.
+	self deny: table hasParameters
+]
+
+{ #category : 'tests' }
+HeraDataTableTestCase >> testCommentsAreNotResolved [
+
+	| table |
+	table := self tableWithComments asDataTableWithResolvedParameters: (Dictionary with: 'name' -> 'x').
+	self assert: table elements first text equals: 'First <name>'.
+	self assert: table elements size equals: 4
+]
+
+{ #category : 'tests' }
 HeraDataTableTestCase >> testEmptyInstance [
 
 	self assert: self describedClass new data equals: #()
+]
+
+{ #category : 'tests' }
+HeraDataTableTestCase >> testEqualityIgnoresComments [
+
+	| table |
+	table := self describedClass new data: { { 'Name' } . { 'John' } }.
+	self assert: self tableWithComments equals: table.
+	self assert: self tableWithComments hash equals: table hash
 ]
 
 { #category : 'tests' }
@@ -122,6 +163,12 @@ HeraDataTableTestCase >> testHasParameters [
 HeraDataTableTestCase >> testIsEmpty [
 
 	self assert: self describedClass new isEmpty
+]
+
+{ #category : 'tests' }
+HeraDataTableTestCase >> testIsEmptyWithOnlyComments [
+
+	self assert: (self describedClass new data: { HeraDataComment new text: 'A comment' }) isEmpty
 ]
 
 { #category : 'tests' }
@@ -176,4 +223,13 @@ HeraDataTableTestCase >> testPrintOn [
 | John | john@testing.org |
 | Jane | jane@testing.org |' allButFirst.
 	self assert: actualOutput equals: expectedOutput
+]
+
+{ #category : 'tests' }
+HeraDataTableTestCase >> testPrintOnWithComments [
+
+	self assert: self tableWithComments printString equals: '# First <name>
+| Name |
+# Second
+| John |'
 ]

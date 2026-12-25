@@ -18,28 +18,28 @@ HeraFeatureMethodGenerator >> allowedMethodSelectorCharacter: aCharacter [
 ]
 
 { #category : 'private' }
-HeraFeatureMethodGenerator >> convertTreeItemsToTreeNodes: dataTreeItems [
+HeraFeatureMethodGenerator >> convertTreeItemsToTreeNodes: dataTreeItemsAndComments [
+	"A comment has no level. Add it before the item that follows it."
 
-	| roots currentLevel stack parentNode currentNode node |
+	| roots currentLevel stack parentNode node comments |
 	roots := HeraDataTreeNode new level: 0.
 	stack := Stack with: roots.
-	dataTreeItems do: [ :each |
-		node := HeraDataTreeNode new level: each level; text: each text.
-		currentLevel := stack top level.
-		[ each level < currentLevel ] whileTrue: [
-			stack pop.
-			currentLevel := currentLevel - 1 ].
-		each level = currentLevel ifTrue: [
-			stack pop.
-			parentNode := stack top.
-			parentNode addChild: node.
-			stack push: node ].
-		each level = (currentLevel + 1) ifTrue: [
-			currentNode := stack top.
-			currentNode addChild: node.
-			stack push: node ].
-		each level > (currentLevel + 1) ifTrue: [
-			self error: 'This indicates an error in the given data tree items.' ] ].
+	comments := OrderedCollection new.
+	dataTreeItemsAndComments do: [ :each |
+		each isHeraDataComment
+			ifTrue: [ comments add: each ]
+			ifFalse: [
+				currentLevel := stack top level.
+				each level > (currentLevel + 1) ifTrue: [
+					self error: 'This indicates an error in the given data tree items.' ].
+				[ each level <= stack top level ] whileTrue: [ stack pop ].
+				parentNode := stack top.
+				comments do: [ :comment | parentNode addChild: comment ].
+				comments removeAll.
+				node := HeraDataTreeNode new level: each level; text: each text.
+				parentNode addChild: node.
+				stack push: node ] ].
+	comments do: [ :comment | roots addChild: comment ].
 	^ roots children
 ]
 
@@ -121,32 +121,46 @@ HeraFeatureMethodGenerator >> initialize [
 	indentation := 0
 ]
 
+{ #category : 'private' }
+HeraFeatureMethodGenerator >> nextPutDataComment: aDataComment [
+
+	stream
+		nextPutAll: '(self dataComment: ';
+		print: aDataComment text;
+		nextPut: $)
+]
+
 { #category : 'visiting' }
 HeraFeatureMethodGenerator >> nextPutDataTable: dataTable [
 
 	stream nextPutAll: '(self dataTable: {'.
 	self increaseIndentation.
-	dataTable rows
-		do: [ :eachRow |
-			stream
-				crtab: indentation;
-				nextPut: ${.
-			eachRow
-				do: [ :eachValue |
-					stream
-						space;
-						nextPut: $';
-						nextPutAll: eachValue;
-						nextPut: $';
-						space ]
-				separatedBy: [ stream nextPut: $. ].
-			stream nextPut: $}. ]
+	dataTable elements
+		do: [ :each |
+			stream crtab: indentation.
+			each isHeraDataComment
+				ifTrue: [ self nextPutDataComment: each ]
+				ifFalse: [ self nextPutDataTableRow: each ] ]
 		separatedBy: [
 			stream
 				space;
 				nextPut: $. ].
 	stream nextPutAll: ' })'.
 	self decreaseIndentation
+]
+
+{ #category : 'private' }
+HeraFeatureMethodGenerator >> nextPutDataTableRow: anArrayOfStrings [
+
+	stream nextPut: ${.
+	anArrayOfStrings
+		do: [ :eachValue |
+			stream
+				space;
+				print: eachValue;
+				space ]
+		separatedBy: [ stream nextPut: $. ].
+	stream nextPut: $}
 ]
 
 { #category : 'accessing' }
@@ -225,8 +239,8 @@ HeraFeatureMethodGenerator >> visitDataTableStepArgumentAstNode: aDataTableStepA
 HeraFeatureMethodGenerator >> visitDataTreeStepArgumentAstNode: aDataTreeStepArgumentAstNode [
 
 	stream nextPutAll: ' with: (self dataTree: {'.
-	self writeDataTree: (self convertTreeItemsToTreeNodes: aDataTreeStepArgumentAstNode dataTree data).
-	stream nextPutAll: ' })'.
+	self writeDataTree: (self convertTreeItemsToTreeNodes: aDataTreeStepArgumentAstNode dataTree elements).
+	stream nextPutAll: ' })'
 ]
 
 { #category : 'visiting' }
@@ -256,12 +270,10 @@ HeraFeatureMethodGenerator >> visitDocStringStepArgumentAstNode: aDocStringStepA
 		do: [ :eachLine |
 			stream
 				crtab: indentation;
-				nextPut: $';
-				nextPutAll: eachLine;
-				nextPut: $' ]
+				print: eachLine ]
 		separatedBy: [ stream nextPutAll: ' .' ].
 	stream nextPutAll: ' })'.
-	self decreaseIndentation.
+	self decreaseIndentation
 ]
 
 { #category : 'visiting' }
@@ -472,17 +484,20 @@ HeraFeatureMethodGenerator >> visitWhenAstNode: aGivenAstNode [
 ]
 
 { #category : 'private' }
-HeraFeatureMethodGenerator >> writeDataTree: arrayOfDataTreeNodes [
+HeraFeatureMethodGenerator >> writeDataTree: arrayOfDataTreeNodesAndComments [
 
 	self increaseIndentation.
-	arrayOfDataTreeNodes
+	arrayOfDataTreeNodesAndComments
 		do: [ :each |
-			stream
-				crtab: indentation;
-				print: each text;
-				nextPutAll: ' -> {'.
-			self writeDataTree: each children.
-			stream nextPutAll: ' }' ]
+			stream crtab: indentation.
+			each isHeraDataComment
+				ifTrue: [ self nextPutDataComment: each ]
+				ifFalse: [
+					stream
+						print: each text;
+						nextPutAll: ' -> {'.
+					self writeDataTree: each children.
+					stream nextPutAll: ' }' ] ]
 		separatedBy: [ stream nextPutAll: ' .' ].
 	self decreaseIndentation
 ]

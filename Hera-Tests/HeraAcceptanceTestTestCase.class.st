@@ -64,6 +64,12 @@ HeraAcceptanceTestTestCase >> testDslBackground [
 ]
 
 { #category : 'tests - dsl' }
+HeraAcceptanceTestTestCase >> testDslDataComment [
+
+	self assert: (subject dataComment: 'A comment') equals: (HeraDataComment new text: 'A comment')
+]
+
+{ #category : 'tests - dsl' }
 HeraAcceptanceTestTestCase >> testDslDataTable [
 
 	| dataTableArgument |

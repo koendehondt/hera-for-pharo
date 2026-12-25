@@ -212,6 +212,60 @@ HeraFeatureMethodGeneratorTestCase >> testCodeGenerationOfCommentsInBackground [
 ]
 
 { #category : 'tests' }
+HeraFeatureMethodGeneratorTestCase >> testCodeGenerationOfCommentsInDataTable [
+
+	subject visit: (self parse: 'Feature: With comments
+	Scenario: Commented
+		Given a table
+			# It''s first
+			| x |
+			# Second
+			| 1 |
+			# Last').
+	self assert: subject generatedCode equals: 'feature99
+
+	<heraFeature: ''With comments''>
+
+	^ (self feature: ''With comments'')
+		scenarios: {
+			(self scenario: ''Commented'')
+				given: ''a table'' with: (self dataTable: {
+					(self dataComment: ''It''''s first'') .
+					{ ''x'' } .
+					(self dataComment: ''Second'') .
+					{ ''1'' } });
+				comment: ''Last'' }'
+]
+
+{ #category : 'tests' }
+HeraFeatureMethodGeneratorTestCase >> testCodeGenerationOfCommentsInDataTree [
+
+	subject visit: (self parse: 'Feature: With comments
+	Scenario: Commented
+		Given a tree
+			# First
+			> a
+			# Second
+			>> b
+			# Third
+			> c').
+	self assert: subject generatedCode equals: 'feature99
+
+	<heraFeature: ''With comments''>
+
+	^ (self feature: ''With comments'')
+		scenarios: {
+			(self scenario: ''Commented'')
+				given: ''a tree'' with: (self dataTree: {
+					(self dataComment: ''First'') .
+					''a'' -> {
+						(self dataComment: ''Second'') .
+						''b'' -> { } } .
+					(self dataComment: ''Third'') .
+					''c'' -> { } }) }'
+]
+
+{ #category : 'tests' }
 HeraFeatureMethodGeneratorTestCase >> testCodeGenerationOfDataTable [
 
 	| document ast |
@@ -270,6 +324,24 @@ HeraFeatureMethodGeneratorTestCase >> testCodeGenerationOfDataTable [
 				but: ''I do not see a raised salary for the other employees'' with: (self dataTable: {
 					{ ''Name'' . ''Salary'' } .
 					{ ''Bob'' . ''1500'' } }) }'
+]
+
+{ #category : 'tests' }
+HeraFeatureMethodGeneratorTestCase >> testCodeGenerationOfDataTableWithApostrophe [
+
+	subject visit: (self parse: 'Feature: With apostrophes
+	Scenario: Apostrophe
+		Given a table
+			| don''t |').
+	self assert: subject generatedCode equals: 'feature99
+
+	<heraFeature: ''With apostrophes''>
+
+	^ (self feature: ''With apostrophes'')
+		scenarios: {
+			(self scenario: ''Apostrophe'')
+				given: ''a table'' with: (self dataTable: {
+					{ ''don''''t'' } }) }'
 ]
 
 { #category : 'tests' }
@@ -371,6 +443,26 @@ HeraFeatureMethodGeneratorTestCase >> testCodeGenerationOfDocString [
 					''</users>'' });
 				but: ''the status code is:'' with: (self docString: {
 					''200 OK'' }) }'
+]
+
+{ #category : 'tests' }
+HeraFeatureMethodGeneratorTestCase >> testCodeGenerationOfDocStringWithApostrophe [
+
+	subject visit: (self parse: 'Feature: With apostrophes
+	Scenario: Apostrophe
+		Given a text
+			"""
+			don''t
+			"""').
+	self assert: subject generatedCode equals: 'feature99
+
+	<heraFeature: ''With apostrophes''>
+
+	^ (self feature: ''With apostrophes'')
+		scenarios: {
+			(self scenario: ''Apostrophe'')
+				given: ''a text'' with: (self docString: {
+					''don''''t'' }) }'
 ]
 
 { #category : 'tests' }

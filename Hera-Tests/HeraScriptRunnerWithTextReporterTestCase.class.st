@@ -1046,6 +1046,26 @@ HeraScriptRunnerWithTextReporterTestCase >> testRunWithCommentsInBackground [
 ]
 
 { #category : 'tests' }
+HeraScriptRunnerWithTextReporterTestCase >> testRunWithCommentsInData [
+
+	subject scope: (HeraAcceptanceTestWithCommentsForTesting selector: #featureWithCommentsInData) asRunnerScope.
+	subject reporter: reporter.
+	subject run.
+	self assert: (reporter text string includesSubstring: '		Given a table
+			# First comment, longer than the rows
+			| name |
+			# Second comment
+			| Ann  |
+		And a tree
+			# Third comment
+			>  Ann
+			# Fourth comment
+			>>   Bob
+		# Last comment').
+	self assert: subject result passedCount equals: 1
+]
+
+{ #category : 'tests' }
 HeraScriptRunnerWithTextReporterTestCase >> testRunWithDataTable [
 
 	subject scope: (HeraAcceptanceTestExamplesForTesting selector: #featureWithDataTable) asRunnerScope.

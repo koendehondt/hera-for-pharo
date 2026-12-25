@@ -1,6 +1,9 @@
 Class {
 	#name : 'HeraStructuredData',
 	#superclass : 'Object',
+	#instVars : [
+		'elements'
+	],
 	#category : 'Hera-Core',
 	#package : 'Hera',
 	#tag : 'Core'
@@ -10,6 +13,13 @@ Class {
 HeraStructuredData >> asStepArgument [
 
 	self subclassResponsibility
+]
+
+{ #category : 'accessing' }
+HeraStructuredData >> elements [
+	"Answer the rows or items, including the comments between them."
+
+	^ elements
 ]
 
 { #category : 'testing' }
@@ -28,4 +38,10 @@ HeraStructuredData >> parameters [
 HeraStructuredData >> printFormattedOn: aStream indentation: aNumberOfTabs [
 
 	self subclassResponsibility
+]
+
+{ #category : 'private' }
+HeraStructuredData >> withoutComments: aCollection [
+
+	^ aCollection reject: [ :each | each isHeraDataComment ]
 ]

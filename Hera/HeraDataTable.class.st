@@ -33,11 +33,14 @@ HeraDataTable >> asAssociations [
 
 { #category : 'converting' }
 HeraDataTable >> asDataTableWithResolvedParameters: parametersAndValues [
+	"Text between angle brackets in a comment is not a parameter."
 
-	| resolvedData |
-	resolvedData := self data collect: [ :row |
-		row collect: [ :cell | cell heraParameterFormat: parametersAndValues ] ].
-	^ self copy data: resolvedData
+	| resolvedElements |
+	resolvedElements := self elements collect: [ :each |
+		each isHeraDataComment
+			ifTrue: [ each ]
+			ifFalse: [ each collect: [ :cell | cell heraParameterFormat: parametersAndValues ] ] ].
+	^ self copy data: resolvedElements
 ]
 
 { #category : 'converting' }
@@ -95,9 +98,11 @@ HeraDataTable >> data [
 ]
 
 { #category : 'accessing' }
-HeraDataTable >> data: anArrayOfArrayOfStrings [
+HeraDataTable >> data: anArrayOfRowsAndComments [
+	"A row is an array of strings."
 
-	data := anArrayOfArrayOfStrings
+	elements := anArrayOfRowsAndComments.
+	data := self withoutComments: anArrayOfRowsAndComments
 ]
 
 { #category : 'comparing' }
@@ -110,7 +115,7 @@ HeraDataTable >> hash [
 HeraDataTable >> initialize [
 
 	super initialize.
-	data := #()
+	self data: #()
 ]
 
 { #category : 'testing' }
