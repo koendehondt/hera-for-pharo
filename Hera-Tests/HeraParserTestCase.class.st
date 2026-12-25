@@ -931,6 +931,22 @@ HeraParserTestCase >> testParseDocStringWithLessIndentationIsNotAllowed [
 ]
 
 { #category : 'tests - parsing errors' }
+HeraParserTestCase >> testParseDocStringWithLineShorterThanIndentationIsNotAllowed [
+
+	{ 'x' . String tab } do: [ :line |
+		| ast |
+		ast := self parseFeature: (String cr join: {
+			'Feature: F' .
+			'	Scenario: S' .
+			'		Given a text' .
+			'			"""' .
+			line .
+			'			"""' }).
+		self assert: ast isNil.
+		self assert: subject parseError messageText equals: 'Inconsistent indentation of doc string' ]
+]
+
+{ #category : 'tests - parsing errors' }
 HeraParserTestCase >> testParseDocStringWithMissingClosingTripleQuotes [
 
 	self

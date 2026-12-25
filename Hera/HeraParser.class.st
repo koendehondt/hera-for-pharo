@@ -562,7 +562,7 @@ HeraParser >> removeIndentation: docStringToken [
 	(scanner lineDoesNotStartWithThreeDoubleQuotes: lines last) ifTrue: [
 		self parseError: 'Doc string is not closed with """' from: docStringToken start to: docStringToken end ].
 	lines allButFirstDo: [ :eachLine | | indentationPrefix |
-		indentationPrefix := eachLine ifEmpty: [ '' ] ifNotEmpty: [ eachLine copyFrom: 1 to: indentation ].
+		indentationPrefix := eachLine first: (indentation min: eachLine size).
 		indentationPrefix = tabs ifFalse: [
 			self parseError: 'Inconsistent indentation of doc string' from: docStringToken start to: docStringToken end ].
 		unindentedLines add: (eachLine copyFrom: indentation + 1 to: eachLine size) ].
