@@ -3,9 +3,8 @@ Open the selected feature in the Hera Feature Browser.
 "
 Class {
 	#name : 'HeraOpenFeatureCommand',
-	#superclass : 'ClyBrowserCommand',
+	#superclass : 'HeraCalypsoCommand',
 	#instVars : [
-		'selectedClass',
 		'selectedFeatureTitle'
 	],
 	#category : 'Hera-CalypsoIntegration',
@@ -27,7 +26,7 @@ HeraOpenFeatureCommand class >> methodMenuActivation [
 
     <classAnnotation>
 
-    ^ CmdContextMenuActivation
+    ^ self contextMenuActivationClass
         byItemOf: ClyQueryMenuGroup
         order: 2000
         for: ClyMethod asCalypsoItemContext
@@ -38,19 +37,13 @@ HeraOpenFeatureCommand class >> methodShortcutActivation [
 
     <classAnnotation>
 
-    ^ CmdShortcutActivation
+    ^ self shortcutActivationClass
         by: (KMKeyCombinationSequence first: $o meta next: $h meta)
         for: ClyMethod asCalypsoItemContext
 ]
 
-{ #category : 'accessing' }
-HeraOpenFeatureCommand >> defaultMenuItemName [
-
-    ^ 'Open in Hera Feature Browser'
-]
-
 { #category : 'execution' }
-HeraOpenFeatureCommand >> execute [
+HeraOpenFeatureCommand >> openFeatureBrowser [
 
     | scope featureBrowser |
     scope := HeraScope new addClass: selectedClass.
@@ -59,10 +52,9 @@ HeraOpenFeatureCommand >> execute [
 ]
 
 { #category : 'execution' }
-HeraOpenFeatureCommand >> prepareFullExecutionInContext: aBrowserContext [
+HeraOpenFeatureCommand >> readSelectionFrom: aBrowserContext [
 
     | method |
-    super prepareFullExecutionInContext: aBrowserContext.
     method := aBrowserContext lastSelectedMethod.
     selectedClass := method methodClass.
     selectedFeatureTitle := (method pragmaAt: #heraFeature:) argumentAt: 1

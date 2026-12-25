@@ -21,6 +21,7 @@ BaselineOfHera >> baseline: spec [
 			package: 'Hera-Documentation' with: [ spec requires: #('Hera') ];
 			package: 'Hera-Pharo-AcceptanceTests' with: [ spec requires: #('Hera') ];
 			package: 'Hera-Tests' with: [ spec requires: #('Hera' 'Hera-AcceptanceTestsForTesting') ];
+			package: 'Hera-CalypsoIntegration-Tests' with: [ spec requires: #('Hera-CalypsoIntegration' 'Hera-UI' 'Hera-Tests' 'Hera-AcceptanceTestsForTesting') ];
 			package: 'Hera-UI-Tests' with: [ spec requires: #('Hera-UI' 'Hera-AcceptanceTestsForTesting') ];
 			package: 'Hera-Tools';
 			package: 'Hera-Tools-Tests' with: [ spec requires: #('Hera' 'Hera-Tools' 'Hera-AcceptanceTests') ] ].

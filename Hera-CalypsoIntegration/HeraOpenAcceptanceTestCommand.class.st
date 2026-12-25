@@ -3,10 +3,7 @@ Open the selected acceptance test class in the Hera Feature Browser.
 "
 Class {
 	#name : 'HeraOpenAcceptanceTestCommand',
-	#superclass : 'ClyBrowserCommand',
-	#instVars : [
-		'selectedClass'
-	],
+	#superclass : 'HeraCalypsoCommand',
 	#category : 'Hera-CalypsoIntegration',
 	#package : 'Hera-CalypsoIntegration'
 }
@@ -24,7 +21,7 @@ HeraOpenAcceptanceTestCommand class >> fullBrowserMenuActivation [
 
     <classAnnotation>
 
-    ^ CmdContextMenuActivation
+    ^ self contextMenuActivationClass
         byItemOf: ClyQueryMenuGroup
         order: 2000
         for: ClyFullBrowserClassContext
@@ -35,19 +32,13 @@ HeraOpenAcceptanceTestCommand class >> fullBrowserShortcutActivation [
 
     <classAnnotation>
 
-    ^ CmdShortcutActivation
+    ^ self shortcutActivationClass
         by: (KMKeyCombinationSequence first: $o meta next: $h meta)
         for: ClyFullBrowserClassContext
 ]
 
-{ #category : 'accessing' }
-HeraOpenAcceptanceTestCommand >> defaultMenuItemName [
-
-    ^ 'Open in Hera Feature Browser'
-]
-
 { #category : 'execution' }
-HeraOpenAcceptanceTestCommand >> execute [
+HeraOpenAcceptanceTestCommand >> openFeatureBrowser [
 
     | scope featureBrowser |
     scope := HeraScope new addClass: selectedClass.
@@ -56,8 +47,7 @@ HeraOpenAcceptanceTestCommand >> execute [
 ]
 
 { #category : 'execution' }
-HeraOpenAcceptanceTestCommand >> prepareFullExecutionInContext: aBrowserContext [
+HeraOpenAcceptanceTestCommand >> readSelectionFrom: aBrowserContext [
 
-    super prepareFullExecutionInContext: aBrowserContext.
     selectedClass := aBrowserContext lastSelectedClass
 ]
