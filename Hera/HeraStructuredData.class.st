@@ -17,7 +17,7 @@ HeraStructuredData >> asStepArgument [
 
 { #category : 'accessing' }
 HeraStructuredData >> elements [
-	"Answer the rows or items, including the comments between them."
+	"Answer the rows, items, or lines, including the comments."
 
 	^ elements
 ]

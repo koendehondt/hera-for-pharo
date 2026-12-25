@@ -263,14 +263,17 @@ HeraParser >> parseDescriptionTokens [
 
 { #category : 'parsing' }
 HeraParser >> parseDocStringStepArgument [
+	"DocStringToken has already been read, and so have the comments before it."
 
-	| unindentedLines docStringToken |
+	| unindentedLines docStringToken start comments |
 	docStringToken := currentToken.
+	start := self startOfData.
+	comments := self consumePreParsedDataComments.
 	unindentedLines := self removeIndentation: docStringToken.
 	self skipEmptyLines.
 	^ HeraDocStringStepArgumentAstNode new
-		docString: (HeraDocString new lines: unindentedLines asArray);
-		start: docStringToken start;
+		docString: (HeraDocString new lines: comments asArray , unindentedLines asArray);
+		start: start;
 		end: docStringToken end
 ]
 
@@ -481,10 +484,10 @@ HeraParser >> parseStep [
 
 { #category : 'parsing' }
 HeraParser >> parseStepArgument [
-	"The first token has already been read, and so have the comments before it. Comments are not allowed before a doc string."
+	"The first token has already been read, and so have the comments before it."
 
 	currentToken isDataTableToken ifTrue: [ ^ self parseDataTableStepArgument ].
-	(currentToken isDocStringToken and: [ parsedComments isEmpty ]) ifTrue: [ ^ self parseDocStringStepArgument ].
+	currentToken isDocStringToken ifTrue: [ ^ self parseDocStringStepArgument ].
 	currentToken isDataTreeToken ifTrue: [ ^ self parseDataTreeStepArgument ].
 	^ nil
 ]
@@ -526,7 +529,7 @@ HeraParser >> parseTags [
 
 { #category : 'parsing - comments' }
 HeraParser >> preParseComments [
-	"Parse the comments at the current position. The next token decides whether they belong to a data table, a data tree, or the steps."
+	"Parse the comments at the current position. The next token decides whether they belong to a data table, a data tree, a doc string, or the steps."
 
 	| commentNodes |
 	commentNodes := OrderedCollection new.
@@ -605,7 +608,7 @@ HeraParser >> skipEndOfLineToken [
 
 { #category : 'parsing' }
 HeraParser >> startOfData [
-	"Answer the start of a data table or a data tree, including the comments before its first row."
+	"Answer the start of a data table, a data tree, or a doc string, including the comments before it."
 
 	^ (parsedComments ifEmpty: [ currentToken ] ifNotEmpty: [ parsedComments first ]) start
 ]

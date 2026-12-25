@@ -143,7 +143,7 @@ HeraAcceptanceTest >> copyForRunning [
 
 { #category : 'dsl' }
 HeraAcceptanceTest >> dataComment: aString [
-	"Answer a comment for a data table or a data tree."
+	"Answer a comment for a data table, a data tree, or a doc string."
 
 	^ HeraDataComment new text: aString
 ]

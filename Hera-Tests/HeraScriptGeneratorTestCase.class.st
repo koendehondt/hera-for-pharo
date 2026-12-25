@@ -618,6 +618,26 @@ HeraScriptGeneratorTestCase >> testGeneratedScriptWithComments [
 ]
 
 { #category : 'tests' }
+HeraScriptGeneratorTestCase >> testGeneratedScriptWithCommentsBeforeDocString [
+
+	| script position |
+	subject visit: (HeraScenario new
+		title: 'Commented';
+		given: 'a text' with: (HeraDocString new lines: { (HeraDataComment new text: 'A comment') . 'Text' });
+		yourself).
+	script := subject generatedScript.
+	self assert: script string equals: '
+Scenario: Commented
+	Given a text
+		# A comment
+		"""
+		Text
+		"""'.
+	position := script string indexOfSubCollection: '# A comment'.
+	self assert: ((script attributesAt: position) includes: (TextColor color: (Color fromHexString: '8B949E')))
+]
+
+{ #category : 'tests' }
 HeraScriptGeneratorTestCase >> testGeneratedScriptWithCommentsInBackground [
 
 	subject visit: HeraAcceptanceTestWithCommentsForTesting new featureWithCommentsInBackground.

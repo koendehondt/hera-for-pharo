@@ -185,21 +185,6 @@ HeraParserTestCase >> testParseCommentAfterDataTable [
 ]
 
 { #category : 'tests - comments' }
-HeraParserTestCase >> testParseCommentBeforeDocStringIsNotAllowed [
-
-	| ast |
-	ast := self parseFeature: 'Feature: With comments
-	Scenario: Commented
-		Given a text
-			# A comment
-			"""
-			Text
-			"""'.
-	self assert: ast isNil.
-	self assert: subject parseError messageText equals: 'Step, step argument, or scenario expected'
-]
-
-{ #category : 'tests - comments' }
 HeraParserTestCase >> testParseCommentBeforeNextScenario [
 	"Comments belong to the scenario that precedes them."
 
@@ -260,6 +245,33 @@ HeraParserTestCase >> testParseCommentsAfterDescription [
 	self assert: scenario steps size equals: 3.
 	self assert: scenario steps first text equals: 'A comment'.
 	self assert: scenario steps second text equals: 'Another comment'
+]
+
+{ #category : 'tests - comments' }
+HeraParserTestCase >> testParseCommentsBeforeDocString [
+
+	| script steps docString argument |
+	script := 'Feature: With comments
+	Scenario: Commented
+		Given a text
+			# First
+
+			# Second
+			"""
+			# Not a comment
+				Text
+			"""
+			# Last
+		Then another step'.
+	steps := (self parseFeature: script) scenarios first steps.
+	self assert: (steps collect: [ :each | each class ]) asArray equals: { HeraGivenAstNode . HeraCommentAstNode . HeraThenAstNode }.
+	self assert: steps second text equals: 'Last'.
+	argument := steps first argument.
+	docString := argument docString.
+	self assert: docString lines equals: { '# Not a comment' . '	Text' }.
+	self assert: ((docString elements first: 2) collect: [ :each | each text ]) equals: #('First' 'Second').
+	self assert: ((script copyFrom: argument start to: argument end) beginsWith: '# First').
+	self assert: ((script copyFrom: argument start to: argument end) endsWith: '"""')
 ]
 
 { #category : 'tests - comments' }

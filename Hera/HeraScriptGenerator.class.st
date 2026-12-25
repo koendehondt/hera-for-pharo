@@ -90,6 +90,10 @@ HeraScriptGenerator >> nextPutDataTree: aDataTree [
 { #category : 'streaming' }
 HeraScriptGenerator >> nextPutDocString: aDocString [
 
+	aDocString comments do: [ :each |
+		stream tab: indentation.
+		self nextPutComment: each text.
+		stream cr ].
 	stream withAttribute: (TextColor color: syntaxTheme docStringColor) do: [
 		stream
 			tab: indentation;

@@ -193,6 +193,28 @@ HeraFeatureMethodGeneratorTestCase >> testCodeGenerationOfComments [
 ]
 
 { #category : 'tests' }
+HeraFeatureMethodGeneratorTestCase >> testCodeGenerationOfCommentsBeforeDocString [
+
+	subject visit: (self parse: 'Feature: With comments
+	Scenario: Commented
+		Given a text
+			# It''s first
+			"""
+			Text
+			"""').
+	self assert: subject generatedCode equals: 'feature99
+
+	<heraFeature: ''With comments''>
+
+	^ (self feature: ''With comments'')
+		scenarios: {
+			(self scenario: ''Commented'')
+				given: ''a text'' with: (self docString: {
+					(self dataComment: ''It''''s first'') .
+					''Text'' }) }'
+]
+
+{ #category : 'tests' }
 HeraFeatureMethodGeneratorTestCase >> testCodeGenerationOfCommentsInBackground [
 
 	subject visit: (self parse: 'Feature: With comments

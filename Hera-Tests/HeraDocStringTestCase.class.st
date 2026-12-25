@@ -12,6 +12,16 @@ HeraDocStringTestCase >> describedClass [
 	^ HeraDocString
 ]
 
+{ #category : 'private' }
+HeraDocStringTestCase >> docStringWithComments [
+
+	^ self describedClass new lines: {
+		(HeraDataComment new text: 'First <name>') .
+		(HeraDataComment new text: 'Second') .
+		'# Not a comment' .
+		'Text' }
+]
+
 { #category : 'running' }
 HeraDocStringTestCase >> initializeSubject [
 
@@ -48,6 +58,36 @@ HeraDocStringTestCase >> testAsString [
 		<email>jane@testing.org</email>
 	</user>
 </users>'
+]
+
+{ #category : 'tests' }
+HeraDocStringTestCase >> testCommentsAreNotLines [
+
+	| docString |
+	docString := self docStringWithComments.
+	self assert: docString lines equals: { '# Not a comment' . 'Text' }.
+	self assert: docString asString equals: '# Not a comment
+Text'.
+	self assert: docString elements size equals: 4.
+	self deny: docString hasParameters
+]
+
+{ #category : 'tests' }
+HeraDocStringTestCase >> testCommentsAreNotResolved [
+
+	| docString |
+	docString := self docStringWithComments asDocStringWithResolvedParameters: (Dictionary with: 'name' -> 'x').
+	self assert: docString elements first text equals: 'First <name>'.
+	self assert: docString elements size equals: 4
+]
+
+{ #category : 'tests' }
+HeraDocStringTestCase >> testEqualityIgnoresComments [
+
+	| docString |
+	docString := self describedClass new lines: { '# Not a comment' . 'Text' }.
+	self assert: self docStringWithComments equals: docString.
+	self assert: self docStringWithComments hash equals: docString hash
 ]
 
 { #category : 'tests' }
@@ -153,4 +193,15 @@ HeraDocStringTestCase >> testPrintOn [
 </users>
 """' allButFirst.
 	self assert: actualOutput equals: expectedOutput
+]
+
+{ #category : 'tests' }
+HeraDocStringTestCase >> testPrintOnWithComments [
+
+	self assert: self docStringWithComments printString equals: '# First <name>
+# Second
+"""
+# Not a comment
+Text
+"""'
 ]

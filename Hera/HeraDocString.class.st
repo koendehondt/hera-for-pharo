@@ -17,10 +17,14 @@ HeraDocString >> = other [
 
 { #category : 'converting' }
 HeraDocString >> asDocStringWithResolvedParameters: parametersAndValues [
+	"Text between angle brackets in a comment is not a parameter."
 
-	| resolvedLines |
-	resolvedLines := self lines collect: [ :line | line heraParameterFormat: parametersAndValues ].
-	^ self copy lines: resolvedLines
+	| resolvedElements |
+	resolvedElements := self elements collect: [ :each |
+		each isHeraDataComment
+			ifTrue: [ each ]
+			ifFalse: [ each heraParameterFormat: parametersAndValues ] ].
+	^ self copy lines: resolvedElements
 ]
 
 { #category : 'converting' }
@@ -33,6 +37,12 @@ HeraDocString >> asStepArgument [
 HeraDocString >> asString [
 
 	^ Character cr join: self lines
+]
+
+{ #category : 'accessing' }
+HeraDocString >> comments [
+
+	^ self elements select: [ :each | each isHeraDataComment ]
 ]
 
 { #category : 'comparing' }
@@ -48,9 +58,11 @@ HeraDocString >> lines [
 ]
 
 { #category : 'accessing' }
-HeraDocString >> lines: anArrayOfStrings [
+HeraDocString >> lines: anArrayOfStringsAndComments [
+	"The comments come before the opening triple quotes. A line of the text that starts with a hash is a string, not a comment."
 
-	lines := anArrayOfStrings
+	elements := anArrayOfStringsAndComments.
+	lines := self withoutComments: anArrayOfStringsAndComments
 ]
 
 { #category : 'accessing' }

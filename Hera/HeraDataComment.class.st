@@ -1,5 +1,5 @@
 "
-I am a comment between the rows of a data table or the items of a data tree. I am not part of the data.
+I am a comment in the rows of a data table, in the items of a data tree, or before a doc string. I am not part of the data.
 "
 Class {
 	#name : 'HeraDataComment',

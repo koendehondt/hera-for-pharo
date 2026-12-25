@@ -266,11 +266,12 @@ HeraFeatureMethodGenerator >> visitDocStringStepArgumentAstNode: aDocStringStepA
 
 	stream nextPutAll: ' with: (self docString: {'.
 	self increaseIndentation.
-	aDocStringStepArgumentAstNode docString lines
-		do: [ :eachLine |
-			stream
-				crtab: indentation;
-				print: eachLine ]
+	aDocStringStepArgumentAstNode docString elements
+		do: [ :each |
+			stream crtab: indentation.
+			each isHeraDataComment
+				ifTrue: [ self nextPutDataComment: each ]
+				ifFalse: [ stream print: each ] ]
 		separatedBy: [ stream nextPutAll: ' .' ].
 	stream nextPutAll: ' })'.
 	self decreaseIndentation
