@@ -25,6 +25,13 @@ HeraSyntaxTheme >> stepKeywordColor [
 ]
 
 { #category : 'accessing' }
+HeraSyntaxTheme >> stringArgumentColor [
+	"The color of quoted string arguments in steps. By default, they have the same color as titles."
+
+	^ self titleColor
+]
+
+{ #category : 'accessing' }
 HeraSyntaxTheme >> tableColor [
 
 	self subclassResponsibility

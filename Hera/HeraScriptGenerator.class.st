@@ -109,10 +109,32 @@ HeraScriptGenerator >> nextPutKeyword: aString [
 ]
 
 { #category : 'streaming' }
+HeraScriptGenerator >> nextPutStepDescription: aString [
+	"Color the double-quoted and single-quoted string arguments, including their quotes. A quote without a matching closing quote is not colored.
+	 A single quote next to a word character on its outer side is an apostrophe, like in don't, and does not delimit an argument."
+
+	| position |
+	position := 1.
+	('"[^"]*"|\B''[^'']*''\B' asRegex matchingRangesIn: aString) do: [ :range |
+		stream nextPutAll: (aString copyFrom: position to: range first - 1).
+		self nextPutStringArgument: (aString copyFrom: range first to: range last).
+		position := range last + 1 ].
+	stream nextPutAll: (aString copyFrom: position to: aString size)
+]
+
+{ #category : 'streaming' }
 HeraScriptGenerator >> nextPutStepKeyword: aString [
 
 	stream
 		withAttribute: (TextColor color: syntaxTheme stepKeywordColor)
+		do: [ stream nextPutAll: aString ]
+]
+
+{ #category : 'streaming' }
+HeraScriptGenerator >> nextPutStringArgument: aString [
+
+	stream
+		withAttribute: (TextColor color: syntaxTheme stringArgumentColor)
 		do: [ stream nextPutAll: aString ]
 ]
 
@@ -321,7 +343,7 @@ HeraScriptGenerator >> visitStep: aStep [
 	stream crtab: indentation.
 	self nextPutStepKeyword: aStep keyword.
 	stream space.
-	stream nextPutAll: aStep description.
+	self nextPutStepDescription: aStep description.
 	aStep argument ifNotNil: [ :stepArgument |
 		stream cr.
 		self visit: aStep argument ]

@@ -248,6 +248,7 @@ HeraScriptGeneratorTestCase >> expectedGeneratedScriptWithDocString [
 	makeColor: (Color fromHexString: 'CF222E') from: 54 to: 58;
 	makeColor: (Color fromHexString: '8250DF') from: 87 to: 178;
 	makeColor: (Color fromHexString: 'CF222E') from: 182 to: 185;
+	makeColor: (Color fromHexString: '0A3069') from: 218 to: 244;
 	makeColor: (Color fromHexString: 'CF222E') from: 248 to: 251;
 	makeColor: (Color fromHexString: '8250DF') from: 276 to: 477;
 	yourself
@@ -397,7 +398,9 @@ HeraScriptGeneratorTestCase >> expectedGeneratedScriptWithScenarioOutline [
 	makeColor: (Color fromHexString: 'CF222E') from: 72 to: 88;
 	makeColor: (Color fromHexString: '0A3069') from: 90 to: 105;
 	makeColor: (Color fromHexString: 'CF222E') from: 137 to: 141;
+	makeColor: (Color fromHexString: '0A3069') from: 158 to: 166;
 	makeColor: (Color fromHexString: 'CF222E') from: 170 to: 173;
+	makeColor: (Color fromHexString: '0A3069') from: 194 to: 202;
 	makeColor: (Color fromHexString: 'CF222E') from: 206 to: 209;
 	makeColor: (Color fromHexString: '8250DF') from: 219 to: 240;
 	makeColor: (Color fromHexString: 'CF222E') from: 244 to: 246;
@@ -675,4 +678,132 @@ HeraScriptGeneratorTestCase >> testGeneratedScriptWithTags [
 	feature := HeraAcceptanceTestWithTwoFeaturesForTesting new featureTwo.
 	subject visit: feature.
 	self assertText: subject generatedScript equals: self expectedGeneratedScriptWithTags
+]
+
+{ #category : 'tests' }
+HeraScriptGeneratorTestCase >> testStepDescriptionWithApostropheAndSingleQuotedStringArgument [
+
+	| expected |
+	expected := Text fromString: 'I don''t enter ''John'' as name'.
+	expected makeColor: (Color fromHexString: '0A3069') from: 15 to: 20.
+	subject nextPutStepDescription: expected string.
+	self assertText: subject generatedScript equals: expected
+]
+
+{ #category : 'tests' }
+HeraScriptGeneratorTestCase >> testStepDescriptionWithApostrophes [
+
+	| expected |
+	expected := Text fromString: 'I don''t see the user''s name in the parents'' list'.
+	subject nextPutStepDescription: expected string.
+	self assertText: subject generatedScript equals: expected
+]
+
+{ #category : 'tests' }
+HeraScriptGeneratorTestCase >> testStepDescriptionWithEmptySingleQuotedStringArgument [
+
+	| expected |
+	expected := Text fromString: 'I enter '''' as name'.
+	expected makeColor: (Color fromHexString: '0A3069') from: 9 to: 10.
+	subject nextPutStepDescription: expected string.
+	self assertText: subject generatedScript equals: expected
+]
+
+{ #category : 'tests' }
+HeraScriptGeneratorTestCase >> testStepDescriptionWithEmptyStringArgument [
+
+	| expected |
+	expected := Text fromString: 'I enter "" as name'.
+	expected makeColor: (Color fromHexString: '0A3069') from: 9 to: 10.
+	subject nextPutStepDescription: expected string.
+	self assertText: subject generatedScript equals: expected
+]
+
+{ #category : 'tests' }
+HeraScriptGeneratorTestCase >> testStepDescriptionWithMultipleSingleQuotedStringArguments [
+
+	| expected |
+	expected := Text fromString: 'I enter ''John'' and ''Doe'' as name'.
+	expected makeColor: (Color fromHexString: '0A3069') from: 9 to: 14.
+	expected makeColor: (Color fromHexString: '0A3069') from: 20 to: 24.
+	subject nextPutStepDescription: expected string.
+	self assertText: subject generatedScript equals: expected
+]
+
+{ #category : 'tests' }
+HeraScriptGeneratorTestCase >> testStepDescriptionWithMultipleStringArguments [
+
+	| expected |
+	expected := Text fromString: 'I enter "John" and "Doe" as name'.
+	expected makeColor: (Color fromHexString: '0A3069') from: 9 to: 14.
+	expected makeColor: (Color fromHexString: '0A3069') from: 20 to: 24.
+	subject nextPutStepDescription: expected string.
+	self assertText: subject generatedScript equals: expected
+]
+
+{ #category : 'tests' }
+HeraScriptGeneratorTestCase >> testStepDescriptionWithNestedQuotes [
+
+	| expected |
+	expected := Text fromString: 'I enter "it''s" and ''say "hi"'''.
+	expected makeColor: (Color fromHexString: '0A3069') from: 9 to: 14.
+	expected makeColor: (Color fromHexString: '0A3069') from: 20 to: 29.
+	subject nextPutStepDescription: expected string.
+	self assertText: subject generatedScript equals: expected
+]
+
+{ #category : 'tests' }
+HeraScriptGeneratorTestCase >> testStepDescriptionWithOnlySingleQuotedStringArgument [
+
+	| expected |
+	expected := Text fromString: '''John'''.
+	expected makeColor: (Color fromHexString: '0A3069') from: 1 to: 6.
+	subject nextPutStepDescription: expected string.
+	self assertText: subject generatedScript equals: expected
+]
+
+{ #category : 'tests' }
+HeraScriptGeneratorTestCase >> testStepDescriptionWithOnlyStringArgument [
+
+	| expected |
+	expected := Text fromString: '"John"'.
+	expected makeColor: (Color fromHexString: '0A3069') from: 1 to: 6.
+	subject nextPutStepDescription: expected string.
+	self assertText: subject generatedScript equals: expected
+]
+
+{ #category : 'tests' }
+HeraScriptGeneratorTestCase >> testStepDescriptionWithUnterminatedSingleQuotedStringArgument [
+
+	| expected |
+	expected := Text fromString: 'I enter ''John'' and ''Doe'.
+	expected makeColor: (Color fromHexString: '0A3069') from: 9 to: 14.
+	subject nextPutStepDescription: expected string.
+	self assertText: subject generatedScript equals: expected
+]
+
+{ #category : 'tests' }
+HeraScriptGeneratorTestCase >> testStepDescriptionWithUnterminatedStringArgument [
+
+	| expected |
+	expected := Text fromString: 'I enter "John" and "Doe'.
+	expected makeColor: (Color fromHexString: '0A3069') from: 9 to: 14.
+	subject nextPutStepDescription: expected string.
+	self assertText: subject generatedScript equals: expected
+]
+
+{ #category : 'tests' }
+HeraScriptGeneratorTestCase >> testStepDescriptionWithoutStringArguments [
+
+	| expected |
+	expected := Text fromString: 'I enter John as name'.
+	subject nextPutStepDescription: expected string.
+	self assertText: subject generatedScript equals: expected
+]
+
+{ #category : 'tests' }
+HeraScriptGeneratorTestCase >> testStringArgumentColorDefaultsToTitleColor [
+
+	{ HeraSyntaxLightTheme new . HeraSyntaxDarkTheme new } do: [ :theme |
+		self assert: theme stringArgumentColor equals: theme titleColor ]
 ]
