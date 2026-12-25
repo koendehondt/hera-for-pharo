@@ -33,6 +33,7 @@ HeraScopeTestCase >> testAllForBrowsingWithAcceptanceTestsForTesting [
 	subject addHierarchy: HeraAcceptanceTestForTesting.
 	self assert: subject allForBrowsing equals: {
 		HeraAcceptanceTestExamplesForTesting .
+		HeraAcceptanceTestWithCommentsForTesting .
 		HeraAcceptanceTestWithErrorForTesting .
 		HeraAcceptanceTestWithErrorInAfterScenarioHookForTesting .
 		HeraAcceptanceTestWithErrorInBeforeScenarioHookForTesting .
@@ -56,6 +57,7 @@ HeraScopeTestCase >> testAllForBrowsingWithAllAcceptanceTests [
 	self assert: subject allForBrowsing equals: {
 		HeraAcceptanceTestExamplesForTesting .
 		HeraAcceptanceTestForTesting .
+		HeraAcceptanceTestWithCommentsForTesting .
 		HeraAcceptanceTestWithErrorForTesting .
 		HeraAcceptanceTestWithErrorInAfterScenarioHookForTesting .
 		HeraAcceptanceTestWithErrorInBeforeScenarioHookForTesting .
@@ -202,6 +204,7 @@ HeraScopeTestCase >> testTests [
 	self assert: subject allForBrowsing equals: {
 		HeraAcceptanceTestExamplesForTesting.
 		HeraAcceptanceTestForTesting .
+		HeraAcceptanceTestWithCommentsForTesting .
 		HeraAcceptanceTestWithErrorForTesting .
 		HeraAcceptanceTestWithErrorInAfterScenarioHookForTesting .
 		HeraAcceptanceTestWithErrorInBeforeScenarioHookForTesting .

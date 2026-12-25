@@ -573,6 +573,13 @@ HeraScriptGeneratorTestCase >> initializeSubject [
 ]
 
 { #category : 'tests' }
+HeraScriptGeneratorTestCase >> testCommentColor [
+
+	{ HeraSyntaxLightTheme new . HeraSyntaxDarkTheme new } do: [ :theme |
+		self assert: theme commentColor equals: (Color fromHexString: '8B949E') ]
+]
+
+{ #category : 'tests' }
 HeraScriptGeneratorTestCase >> testGeneratedScript [
 
 	| feature |
@@ -588,6 +595,63 @@ HeraScriptGeneratorTestCase >> testGeneratedScriptWithBackground [
 	feature := HeraAcceptanceTestExamplesForTesting new featureWithBackground.
 	subject visit: feature.
 	self assertText: subject generatedScript equals: self expectedGeneratedScriptWithBackground
+]
+
+{ #category : 'tests' }
+HeraScriptGeneratorTestCase >> testGeneratedScriptWithComments [
+
+	| script position |
+	subject visit: HeraAcceptanceTestWithCommentsForTesting new featureWithComments.
+	script := subject generatedScript.
+	self assert: script string trimRight equals: 'Feature: With comments
+
+	Scenario: Commented scenario
+		# First comment
+		Given I am ready
+		# I pause
+		Then I am done
+		# Last comment'.
+	position := script string indexOfSubCollection: '# First comment'.
+	{ position . position + 14 } do: [ :each |
+		self assert: ((script attributesAt: each) includes: (TextColor color: (Color fromHexString: '8B949E'))) ].
+	self deny: ((script attributesAt: position - 1) includes: (TextColor color: (Color fromHexString: '8B949E')))
+]
+
+{ #category : 'tests' }
+HeraScriptGeneratorTestCase >> testGeneratedScriptWithCommentsInBackground [
+
+	subject visit: HeraAcceptanceTestWithCommentsForTesting new featureWithCommentsInBackground.
+	self assert: subject generatedScript string trimRight equals: 'Feature: With comments in background
+
+	Background:
+		# First comment
+		Given I am ready
+		# I pause
+
+	Scenario: Scenario after background
+		Then I am done'
+]
+
+{ #category : 'tests' }
+HeraScriptGeneratorTestCase >> testGeneratedScriptWithCommentsInScenarioOutline [
+
+	| outline |
+	outline := HeraScenarioOutline new
+		title: 'Buying <fruit>';
+		comment: 'First';
+		when: 'I buy <fruit>';
+		comment: 'Last';
+		examples: (HeraDataTable new data: { { 'fruit' } . { 'apples' } }).
+	subject visit: outline.
+	self assert: subject generatedScript string equals: '
+Scenario Outline: Buying <fruit>
+	# First
+	When I buy <fruit>
+	# Last
+
+	Examples:
+		| fruit  |
+		| apples |'
 ]
 
 { #category : 'tests' }

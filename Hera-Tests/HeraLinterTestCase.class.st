@@ -58,6 +58,16 @@ HeraLinterTestCase >> parseFeature: aScript [
 ]
 
 { #category : 'tests' }
+HeraLinterTestCase >> testAndAfterCommentCannotBeTheFirstStep [
+
+	self lintFeature: 'Feature: With comments
+	Scenario: Commented
+		# A comment
+		And a step'.
+	self assertWarning: 'An And step should not be the first step in a scenario.' start: 61 end: 70
+]
+
+{ #category : 'tests' }
 HeraLinterTestCase >> testAndCannotBeTheFirstStep [
 
 	| noWarnings |
@@ -85,6 +95,33 @@ HeraLinterTestCase >> testButCannotBeTheFirstStep [
 	self assert: subject warnings size equals: 2.
 	self assertWarning: 'A But step should not be the first step in a scenario.' start: 92 end: 131.
 	self assertWarning: 'This step has no definition.' start: 92 end: 131
+]
+
+{ #category : 'tests' }
+HeraLinterTestCase >> testCommentsAreIgnored [
+
+	self lintFeature: 'Feature: With comments
+	Scenario Outline: Buying fruit
+		# When <unknown> comes first
+		Given a step
+		# About <fruit>
+		Given a step
+		Examples:
+			| fruit |
+			| apple |'.
+	self assert: subject warnings size equals: 3.
+	self assertWarning: 'The examples include unused parameters: "fruit".' start: 150 end: 171
+]
+
+{ #category : 'tests' }
+HeraLinterTestCase >> testCommentsInBackgroundAreIgnored [
+
+	self lintFeature: 'Feature: With comments
+	Background:
+		# A comment
+		And a step'.
+	self assert: subject warnings size equals: 2.
+	self assertWarning: 'An And step should not be the first step in a scenario.' start: 53 end: 62
 ]
 
 { #category : 'tests' }

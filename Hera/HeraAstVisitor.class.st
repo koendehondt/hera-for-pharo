@@ -38,6 +38,12 @@ HeraAstVisitor >> visitButAstNode: aButAstNode [
 ]
 
 { #category : 'visiting' }
+HeraAstVisitor >> visitCommentAstNode: aCommentAstNode [
+
+	^ self visitStepAstNode: aCommentAstNode
+]
+
+{ #category : 'visiting' }
 HeraAstVisitor >> visitDataTableStepArgumentAstNode: aDataTableStepArgumentAstNode [
 
 	^ self default: aDataTableStepArgumentAstNode

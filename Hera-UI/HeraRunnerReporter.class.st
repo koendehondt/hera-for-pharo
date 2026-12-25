@@ -42,9 +42,21 @@ HeraRunnerReporter >> reportAfterScenarioHookError: anError [
 ]
 
 { #category : 'reporting' }
+HeraRunnerReporter >> reportBackgroundComment: aCommentStep [
+
+	self report: [ super reportBackgroundComment: aCommentStep ]
+]
+
+{ #category : 'reporting' }
 HeraRunnerReporter >> reportBeforeScenarioHookError: anError [
 
 	self report: [ super reportBeforeScenarioHookError: anError ]
+]
+
+{ #category : 'reporting' }
+HeraRunnerReporter >> reportComment: aCommentStep [
+
+	self report: [ super reportComment: aCommentStep ]
 ]
 
 { #category : 'reporting' }

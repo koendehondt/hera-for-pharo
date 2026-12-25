@@ -289,9 +289,20 @@ HeraScriptRunner >> runBackground: aBackground [
 
 	reporter reportStartOfBackground: aBackground.
 	aBackground steps do: [ :each |
-		reporter reportStartOfStep: each.
-		reporter reportEndOfStep: each ].
+		each isComment
+			ifTrue: [ reporter reportComment: each ]
+			ifFalse: [
+				reporter reportStartOfStep: each.
+				reporter reportEndOfStep: each ] ].
 	reporter reportEndOfBackground: aBackground
+]
+
+{ #category : 'instruction double dispatch' }
+HeraScriptRunner >> runBackgroundComment: aCommentStep [
+	"There is nothing to run. Comments are only reported."
+
+	currentScenarioPassed ifFalse: [ ^ self ].
+	reporter reportBackgroundComment: aCommentStep
 ]
 
 { #category : 'instruction double dispatch' }
@@ -313,6 +324,14 @@ HeraScriptRunner >> runBackgroundStep: aStep [
 				exception heraReportStep: aStep of: currentScenario in: reporter.
 				self recordErrorScenario ] ].
 	reporter reportEndOfBackgroundStep: aStep
+]
+
+{ #category : 'instruction double dispatch' }
+HeraScriptRunner >> runComment: aCommentStep [
+	"There is nothing to run. Comments are only reported."
+
+	currentScenarioPassed ifFalse: [ ^ self ].
+	reporter reportComment: aCommentStep
 ]
 
 { #category : 'running' }

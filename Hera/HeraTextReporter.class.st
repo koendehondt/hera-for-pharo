@@ -47,6 +47,13 @@ HeraTextReporter >> reportAfterScenarioHookError: anError [
 ]
 
 { #category : 'reporting' }
+HeraTextReporter >> reportBackgroundComment: aCommentStep [
+
+	self reportComment: aCommentStep.
+	stream nextPutAll: ' [Background]'
+]
+
+{ #category : 'reporting' }
 HeraTextReporter >> reportBeforeScenarioHookError: anError [
 
 	stream crtab: indentation.
@@ -56,6 +63,13 @@ HeraTextReporter >> reportBeforeScenarioHookError: anError [
 	stream
 		space;
 		nextPutAll: anError messageText
+]
+
+{ #category : 'reporting' }
+HeraTextReporter >> reportComment: aCommentStep [
+
+	stream crtab: indentation.
+	self scriptGenerator nextPutComment: aCommentStep text
 ]
 
 { #category : 'reporting' }

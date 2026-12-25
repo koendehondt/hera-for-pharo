@@ -173,6 +173,45 @@ HeraFeatureMethodGeneratorTestCase >> testCodeGenerationOfBackgroundWithDescript
 ]
 
 { #category : 'tests' }
+HeraFeatureMethodGeneratorTestCase >> testCodeGenerationOfComments [
+
+	subject visit: (self parse: 'Feature: With comments
+	Scenario: Commented
+		# It''s first
+		Given a step
+		# Last').
+	self assert: subject generatedCode equals: 'feature99
+
+	<heraFeature: ''With comments''>
+
+	^ (self feature: ''With comments'')
+		scenarios: {
+			(self scenario: ''Commented'')
+				comment: ''It''''s first'';
+				given: ''a step'';
+				comment: ''Last'' }'
+]
+
+{ #category : 'tests' }
+HeraFeatureMethodGeneratorTestCase >> testCodeGenerationOfCommentsInBackground [
+
+	subject visit: (self parse: 'Feature: With comments
+	Background:
+		# First
+		Given a step
+		# Last').
+	self assert: subject generatedCode equals: 'feature99
+
+	<heraFeature: ''With comments''>
+
+	^ (self feature: ''With comments'')
+		background: (self background
+			comment: ''First'';
+			given: ''a step'';
+			comment: ''Last'')'
+]
+
+{ #category : 'tests' }
 HeraFeatureMethodGeneratorTestCase >> testCodeGenerationOfDataTable [
 
 	| document ast |
@@ -395,6 +434,29 @@ HeraFeatureMethodGeneratorTestCase >> testCodeGenerationOfEmptyFeature [
 ]
 
 { #category : 'tests' }
+HeraFeatureMethodGeneratorTestCase >> testCodeGenerationOfFeatureWithBackgroundAndRulesOnly [
+
+	subject visit: (self parse: 'Feature: Plain
+	Background:
+		Given a step
+	Rule: A rule
+		Scenario: One
+			When another step').
+	self assert: subject generatedCode equals: 'feature99
+
+	<heraFeature: ''Plain''>
+
+	^ (self feature: ''Plain'')
+		background: (self background
+			given: ''a step'');
+		rules: {
+			(self rule: ''A rule'')
+				scenarios: {
+					(self scenario: ''One'')
+						when: ''another step'' } }'
+]
+
+{ #category : 'tests' }
 HeraFeatureMethodGeneratorTestCase >> testCodeGenerationOfFeatureWithRules [
 
 	| document ast |
@@ -507,6 +569,28 @@ Feature: With * steps
 				star: ''I fill in my password'';
 				star: ''I press the sign-in button'';
 				then: ''I see the home page'' }'
+]
+
+{ #category : 'tests' }
+HeraFeatureMethodGeneratorTestCase >> testCodeGenerationOfFeatureWithTagsAndRulesOnly [
+
+	subject visit: (self parse: '@tag
+Feature: Plain
+	Rule: A rule
+		Scenario: One
+			When a step').
+	self assert: subject generatedCode equals: 'feature99
+
+	<heraFeature: ''Plain''>
+
+	^ (self feature: ''Plain'')
+		tags: {
+			#tag };
+		rules: {
+			(self rule: ''A rule'')
+				scenarios: {
+					(self scenario: ''One'')
+						when: ''a step'' } }'
 ]
 
 { #category : 'tests' }

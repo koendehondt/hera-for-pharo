@@ -13,8 +13,18 @@ HeraNoReporter >> reportAfterScenarioHookError: anError [
 ]
 
 { #category : 'reporting' }
+HeraNoReporter >> reportBackgroundComment: aCommentStep [
+	"Do nothing."
+]
+
+{ #category : 'reporting' }
 HeraNoReporter >> reportBeforeScenarioHookError: anError [
 
+	"Do nothing."
+]
+
+{ #category : 'reporting' }
+HeraNoReporter >> reportComment: aCommentStep [
 	"Do nothing."
 ]
 

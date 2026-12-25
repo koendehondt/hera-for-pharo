@@ -44,6 +44,17 @@ HeraScriptGenerator >> initialize [
 	syntaxTheme := Hera settings syntaxTheme
 ]
 
+{ #category : 'private' }
+HeraScriptGenerator >> nextPutComment: aString [
+
+	stream
+		withAttribute: (TextColor color: syntaxTheme commentColor)
+		do: [
+			stream
+				nextPutAll: '# ';
+				nextPutAll: aString ]
+]
+
 { #category : 'streaming' }
 HeraScriptGenerator >> nextPutDataTable: aDataTable [
 
@@ -195,6 +206,13 @@ HeraScriptGenerator >> visitBackground: aBackground [
 HeraScriptGenerator >> visitButStep: aButStep [
 
 	self visitStep: aButStep
+]
+
+{ #category : 'visiting' }
+HeraScriptGenerator >> visitCommentStep: aCommentStep [
+
+	stream crtab: indentation.
+	self nextPutComment: aCommentStep text
 ]
 
 { #category : 'visiting' }

@@ -7,6 +7,12 @@ Class {
 }
 
 { #category : 'accessing' }
+HeraSyntaxTheme >> commentColor [
+
+	^ Color fromHexString: '8B949E'
+]
+
+{ #category : 'accessing' }
 HeraSyntaxTheme >> docStringColor [
 
 	self subclassResponsibility

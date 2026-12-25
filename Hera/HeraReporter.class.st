@@ -13,7 +13,19 @@ HeraReporter >> reportAfterScenarioHookError: anError [
 ]
 
 { #category : 'reporting' }
+HeraReporter >> reportBackgroundComment: aCommentStep [
+
+	self subclassResponsibility
+]
+
+{ #category : 'reporting' }
 HeraReporter >> reportBeforeScenarioHookError: anError [
+
+	self subclassResponsibility
+]
+
+{ #category : 'reporting' }
+HeraReporter >> reportComment: aCommentStep [
 
 	self subclassResponsibility
 ]

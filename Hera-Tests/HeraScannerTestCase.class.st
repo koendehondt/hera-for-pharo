@@ -69,6 +69,17 @@ HeraScannerTestCase >> testScanButWithoutTrailingSpaceYieldsTextToken [
 ]
 
 { #category : 'tests - scanning tokens' }
+HeraScannerTestCase >> testScanCommentToken [
+
+	| token |
+	subject on: '	# A comment ' readStream.
+	token := subject scanToken.
+	self assert: token equals: (HeraCommentToken new start: 2; end: 12).
+	self assert: token text equals: '# A comment'.
+	self assert: subject scanToken isEndOfFileToken
+]
+
+{ #category : 'tests - scanning tokens' }
 HeraScannerTestCase >> testScanDataTableToken [
 
 	subject on: '|' readStream.
@@ -189,6 +200,14 @@ HeraScannerTestCase >> testScanGivenWithoutTrailingSpaceYieldsTextToken [
 
 	subject on: 'GivenI have credentials' readStream.
 	self assert: subject scanToken equals: (HeraTextToken new start: 1; end: 23)
+]
+
+{ #category : 'tests - scanning tokens' }
+HeraScannerTestCase >> testScanHashAfterStepKeywordYieldsTextToken [
+
+	subject on: 'Given #12 is open' readStream.
+	subject scanToken.
+	self assert: subject scanToken isTextToken
 ]
 
 { #category : 'tests - scanning lines' }

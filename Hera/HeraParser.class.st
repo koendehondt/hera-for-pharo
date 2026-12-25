@@ -13,6 +13,15 @@ Class {
 	#tag : 'Parser'
 }
 
+{ #category : 'parsing' }
+HeraParser >> commentNodeFrom: aCommentToken [
+
+	^ HeraCommentAstNode new
+		text: aCommentToken text allButFirst trimBoth;
+		start: aCommentToken start;
+		end: aCommentToken end
+]
+
 { #category : 'parsing - tags' }
 HeraParser >> consumePreParsedTags [
 
@@ -72,6 +81,19 @@ HeraParser >> dataValuesFrom: aDataTableToken [
 	self parseError: 'Data table row not closed with |' from: aDataTableToken end to: aDataTableToken end
 ]
 
+{ #category : 'parsing' }
+HeraParser >> descriptionNodeFrom: tokens [
+
+	| lastTextualToken |
+	(tokens isNotEmpty and: [ tokens last isEndOfLineToken ]) ifTrue: [ tokens removeLast ].
+	tokens ifEmpty: [ ^ nil ].
+	lastTextualToken := tokens reversed detect: [ :each | each isEndOfLineToken not ] ifNone: [ tokens last ].
+	^ HeraDescriptionAstNode new
+		lines: (tokens collect: [ :each | each isEndOfLineToken ifTrue: [ '' ] ifFalse: [ each text ] ]);
+		start: tokens first start;
+		end: lastTextualToken end
+]
+
 { #category : 'initialization' }
 HeraParser >> initializeParserWith: aTextOrString [
 
@@ -91,7 +113,7 @@ HeraParser >> nextToken [
 { #category : 'parsing' }
 HeraParser >> parseBackground [
 
-	| start end steps description |
+	| start end steps description descriptionTokens |
 	currentToken isBackgroundToken ifFalse: [ ^ nil ].
 	start := currentToken start.
 	end := currentToken end.
@@ -99,15 +121,30 @@ HeraParser >> parseBackground [
 	(currentToken isEndOfFileToken or: [ currentToken isEndOfLineToken ]) ifFalse: [
 		self parseError: 'Text after background keyword is not allowed' from: start to: end ].
 	description := nil.
-	currentToken isEndOfFileToken ifFalse: [ description := self parseDescription ].
-	steps := self parseStepsRestricted: [ :stepToken |
+	steps := OrderedCollection new.
+	currentToken isEndOfFileToken ifFalse: [
+		descriptionTokens := self parseDescriptionTokens.
+		steps addAll: ((self removeTrailingCommentTokensFrom: descriptionTokens) collect: [ :each | self commentNodeFrom: each ]).
+		description := self descriptionNodeFrom: descriptionTokens ].
+	steps addAll: (self parseStepsRestricted: [ :stepToken |
 		stepToken isAllowedInBackground ifFalse: [
-			self parseError: 'This step is not allowed in a background' from: stepToken start to: stepToken end ] ].
+			self parseError: 'This step is not allowed in a background' from: stepToken start to: stepToken end ] ]).
 	^ HeraBackgroundAstNode new
 		description: description;
 		steps: steps;
 		start: start;
 		end: end
+]
+
+{ #category : 'parsing' }
+HeraParser >> parseComment [
+	"The comment token has already been read."
+
+	| commentNode |
+	commentNode := self commentNodeFrom: currentToken.
+	self skipEndOfLineToken.
+	self skipEmptyLines.
+	^ commentNode
 ]
 
 { #category : 'parsing' }
@@ -166,27 +203,24 @@ HeraParser >> parseDataTreeStepArgument [
 { #category : 'parsing' }
 HeraParser >> parseDescription [
 
-	| lines start end |
-	lines := OrderedCollection new.
+	^ self descriptionNodeFrom: self parseDescriptionTokens
+]
+
+{ #category : 'parsing' }
+HeraParser >> parseDescriptionTokens [
+	"Answer the text tokens and comment tokens of a description, with an end of line token for each empty line."
+
+	| tokens |
+	tokens := OrderedCollection new.
 	self skipEmptyLines.
-	currentToken isEndOfFileToken ifTrue: [ ^ nil ].
-	start := currentToken start.
-	[ currentToken isTextToken or: [ currentToken isEndOfLineToken ] ] whileTrue: [ | line |
-		currentToken isTextToken
-			ifTrue: [
-				line := currentToken text.
-				end := currentToken end.
-				self skipEndOfLineToken.
-				lines add: line ]
-			ifFalse: [ previousToken isEndOfLineToken
-							ifTrue: [ lines add: '' ] ].
+	[ currentToken isTextToken or: [ currentToken isCommentToken or: [ currentToken isEndOfLineToken ] ] ] whileTrue: [
+		currentToken isEndOfLineToken
+			ifTrue: [ previousToken isEndOfLineToken ifTrue: [ tokens add: currentToken ] ]
+			ifFalse: [
+				tokens add: currentToken.
+				self skipEndOfLineToken ].
 		self nextToken ].
-	(lines isNotEmpty and: [ lines last isEmpty ]) ifTrue: [ lines removeLast ].
-	lines ifEmpty:  [^ nil ].
-	^ HeraDescriptionAstNode new
-		lines: lines;
-		start: start;
-		end: end
+	^ tokens
 ]
 
 { #category : 'parsing' }
@@ -331,7 +365,7 @@ HeraParser >> parseRules [
 { #category : 'parsing' }
 HeraParser >> parseScenario [
 
-	| scenarioNode tags description steps titleToken scenarioToken title start end isParsingScenarioOutline |
+	| scenarioNode tags description descriptionTokens steps titleToken scenarioToken title start end isParsingScenarioOutline |
 	"scenarioToken or scenarioOutlineToken has already been read."
 	tags := self consumePreParsedTags.
 	isParsingScenarioOutline := currentToken isScenarioOutlineToken.
@@ -351,8 +385,11 @@ HeraParser >> parseScenario [
 	self skipEndOfLineToken.
 	description := nil.
 	steps := OrderedCollection new.
-	currentToken isEndOfFileToken ifFalse: [ description := self parseDescription ].
-	currentToken isEndOfFileToken ifFalse: [ steps := self parseStepsRestricted: [ :ignore | ] ].
+	currentToken isEndOfFileToken ifFalse: [
+		descriptionTokens := self parseDescriptionTokens.
+		steps addAll: ((self removeTrailingCommentTokensFrom: descriptionTokens) collect: [ :each | self commentNodeFrom: each ]).
+		description := self descriptionNodeFrom: descriptionTokens ].
+	currentToken isEndOfFileToken ifFalse: [ steps addAll: (self parseStepsRestricted: [ :ignore | ]) ].
 	start := tags ifEmpty: [ scenarioToken start ] ifNotEmpty: [ tags first start ].
 	end := steps ifEmpty: [ title end ] ifNotEmpty: [ steps last end ].
 	scenarioNode
@@ -422,9 +459,11 @@ HeraParser >> parseStepsRestricted: aBlock [
 	| stepNodes |
 	currentToken isEndOfLineToken ifTrue: [ self skipEmptyLines ].
 	stepNodes := OrderedCollection new.
-	[ currentToken isStepToken ] whileTrue: [ | stepNode |
+	[ currentToken isStepToken or: [ currentToken isCommentToken ] ] whileTrue: [ | stepNode |
 		aBlock value: currentToken.
-		stepNode := self parseStep.
+		stepNode := currentToken isCommentToken
+			ifTrue: [ self parseComment ]
+			ifFalse: [ self parseStep ].
 		stepNodes add: stepNode.
 		currentToken isEndOfLineToken ifTrue: [ self skipEmptyLines ] ].
 	(currentToken isEndOfFileToken or: [ currentToken isRuleToken or: [ currentToken isTagToken or: [ currentToken isScenarioToken or: [ currentToken isScenarioOutlineToken or: [ currentToken isExamplesToken ] ] ] ] ])
@@ -480,6 +519,17 @@ HeraParser >> removeIndentation: docStringToken [
 			self parseError: 'Text after """ is not allowed' from: docStringToken end - unindentedLines last size + 4 to: docStringToken end ].
 	unindentedLines removeLast.
 	^ unindentedLines
+]
+
+{ #category : 'parsing' }
+HeraParser >> removeTrailingCommentTokensFrom: descriptionTokens [
+	"Remove the comments after the last line of text in the description, and answer them. They are not part of the description."
+
+	| lastTextIndex commentTokens |
+	lastTextIndex := descriptionTokens findLast: [ :each | each isTextToken ].
+	commentTokens := (descriptionTokens allButFirst: lastTextIndex) select: [ :each | each isCommentToken ].
+	commentTokens ifNotEmpty: [ descriptionTokens removeLast: descriptionTokens size - lastTextIndex ].
+	^ commentTokens
 ]
 
 { #category : 'parsing' }

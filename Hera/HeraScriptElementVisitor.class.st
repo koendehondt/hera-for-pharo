@@ -31,6 +31,12 @@ HeraScriptElementVisitor >> visitButStep: anButStep [
 ]
 
 { #category : 'visiting' }
+HeraScriptElementVisitor >> visitCommentStep: aCommentStep [
+
+	self subclassResponsibility
+]
+
+{ #category : 'visiting' }
 HeraScriptElementVisitor >> visitFeature: aFeature [
 
 	self subclassResponsibility

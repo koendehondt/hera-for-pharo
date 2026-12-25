@@ -18,6 +18,22 @@ HeraScanner class >> on: aStream [
 ]
 
 { #category : 'scanning' }
+HeraScanner >> isAtStartOfLine [
+	"Answer whether there is only white space between the start of the current line and the current position."
+
+	| oldPosition character |
+	oldPosition := stream position.
+	character := Character cr.
+	[ stream position > 0 and: [
+		stream position: stream position - 1.
+		character := stream peek.
+		character = Character space or: [ character = Character tab ] ] ] whileTrue.
+	stream position: oldPosition.
+	"The character is a space or a tab when the start of the stream is reached."
+	^ character isSeparator
+]
+
+{ #category : 'scanning' }
 HeraScanner >> lineDoesNotStartWithThreeDoubleQuotes: aLineString [
 
 	^ (aLineString trimLeft copy indexOfSubCollection: '"""' startingAt: 1 ifAbsent: [ 0 ]) = 0
@@ -34,6 +50,18 @@ HeraScanner >> on: aStream [
 HeraScanner >> position [
 
 	^ stream position
+]
+
+{ #category : 'scanning' }
+HeraScanner >> scanCommentToken [
+	"The text of the token includes the hash character."
+
+	| textToken |
+	textToken := self tryScanTextToken.
+	^ HeraCommentToken new
+		text: textToken text;
+		start: textToken start;
+		end: textToken end
 ]
 
 { #category : 'scanning' }
@@ -64,6 +92,7 @@ HeraScanner >> scanToken [
 		^ HeraEndOfFileToken new start: stream position ].
 	self skipWhiteSpace.
 	start := stream position + 1.
+	(stream peek = $# and: [ self isAtStartOfLine ]) ifTrue: [ ^ self scanCommentToken ].
 	(self tryScanToken: '@') ifTrue: [ | line tagText |
 		line := stream nextLine.
 		line

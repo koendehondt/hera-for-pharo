@@ -63,6 +63,13 @@ HeraScenarioTestCase >> testButWithDataTable [
 ]
 
 { #category : 'tests - dsl' }
+HeraScenarioTestCase >> testComment [
+
+	subject comment: 'A comment'.
+	self assert: subject steps equals: (OrderedCollection with: (HeraCommentStep new text: 'A comment'))
+]
+
+{ #category : 'tests - dsl' }
 HeraScenarioTestCase >> testGiven [
 
 	| expectedStep |

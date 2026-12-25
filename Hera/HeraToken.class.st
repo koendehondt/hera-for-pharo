@@ -36,6 +36,12 @@ HeraToken >> isBackgroundToken [
 ]
 
 { #category : 'testing' }
+HeraToken >> isCommentToken [
+
+	^ false
+]
+
+{ #category : 'testing' }
 HeraToken >> isDataTableToken [
 
 	^ false

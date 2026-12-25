@@ -56,6 +56,12 @@ HeraStep >> description: aString [
 	description := aString
 ]
 
+{ #category : 'testing' }
+HeraStep >> isComment [
+
+	^ false
+]
+
 { #category : 'accessing' }
 HeraStep >> keyword [
 

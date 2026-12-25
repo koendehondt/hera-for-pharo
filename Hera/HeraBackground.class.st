@@ -54,6 +54,12 @@ HeraBackground >> but: aString with: aStructuredArgument [
 	steps add: step
 ]
 
+{ #category : 'dsl' }
+HeraBackground >> comment: aString [
+
+	steps add: (HeraCommentStep new text: aString)
+]
+
 { #category : 'accessing' }
 HeraBackground >> description [
 

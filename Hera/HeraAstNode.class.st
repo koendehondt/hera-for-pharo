@@ -29,6 +29,12 @@ HeraAstNode >> end: anInteger [
 ]
 
 { #category : 'testing' }
+HeraAstNode >> isCommentNode [
+
+	^ false
+]
+
+{ #category : 'testing' }
 HeraAstNode >> isLocatedAtTextPosition: anInteger [
 
 	^ anInteger between: start and: end

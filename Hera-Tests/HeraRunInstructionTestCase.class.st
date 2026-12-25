@@ -24,6 +24,8 @@ HeraRunInstructionTestCase >> testCanBeStepped [
 		HeraEndScenarioInstruction .
 		HeraBeforeScenarioHookInstruction .
 		HeraAfterScenarioHookInstruction .
+		HeraCommentInstruction .
+		HeraBackgroundCommentInstruction .
 		HeraResultSummaryInstruction }.
 	unsteppableInstructionClasses do: [ :each | self deny: each new canBeStepped ].
 	stepableInstructionClasses := self describedClass allSubclasses

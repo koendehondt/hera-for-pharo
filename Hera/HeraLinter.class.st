@@ -80,7 +80,7 @@ HeraLinter >> lint: anAstNode [
 HeraLinter >> previousStepsAreAllGivenSteps [
 
 	| steps |
-	steps := currentAstNodeWithSteps steps.
+	steps := self stepsWithoutCommentsOf: currentAstNodeWithSteps.
 	^ (1 to: currentStepIndex - 1) allSatisfy: [ :index |
 		(steps at: index) isGivenStepNode ]
 ]
@@ -90,6 +90,12 @@ HeraLinter >> stepDefinitionExists: aStepAstNode [
 
 	(self isImplicitlyDefinedStep: aStepAstNode description) ifTrue: [ ^ true ].
 	^ (acceptanceTest methodFor: aStepAstNode in: currentScenarioOutlineAstNode) isNotNil
+]
+
+{ #category : 'private' }
+HeraLinter >> stepsWithoutCommentsOf: anAstNodeWithSteps [
+
+	^ anAstNodeWithSteps steps reject: [ :each | each isCommentNode ]
 ]
 
 { #category : 'visiting' }
@@ -107,7 +113,7 @@ HeraLinter >> visitAndAstNode: anAndAstNode [
 HeraLinter >> visitBackgroundAstNode: aBackgroundAstNode [
 
 	currentAstNodeWithSteps := aBackgroundAstNode.
-	aBackgroundAstNode steps withIndexDo: [ :stepNode :stepIndex |
+	(self stepsWithoutCommentsOf: aBackgroundAstNode) withIndexDo: [ :stepNode :stepIndex |
 		currentStepIndex := stepIndex.
 		self visit: stepNode ]
 ]
@@ -200,7 +206,7 @@ HeraLinter >> visitScenarioAstNode: aScenarioAstNode [
 	currentScenarioAstNode := aScenarioAstNode.
 	aScenarioAstNode tags do: [ :tag | self visit: tag ].
 	self visitTitleAstNode: aScenarioAstNode title.
-	aScenarioAstNode steps withIndexDo: [ :stepNode :stepIndex |
+	(self stepsWithoutCommentsOf: aScenarioAstNode) withIndexDo: [ :stepNode :stepIndex |
 		currentStepIndex := stepIndex.
 		self visit: stepNode ].
 	currentScenarioAstNode := nil
@@ -213,7 +219,7 @@ HeraLinter >> visitScenarioOutlineAstNode: aScenarioOutlineAstNode [
 	currentScenarioOutlineAstNode := aScenarioOutlineAstNode.
 	aScenarioOutlineAstNode tags do: [ :tag | self visit: tag ].
 	self visitTitleAstNode: aScenarioOutlineAstNode title.
-	aScenarioOutlineAstNode steps withIndexDo: [ :stepNode :stepIndex |
+	(self stepsWithoutCommentsOf: aScenarioOutlineAstNode) withIndexDo: [ :stepNode :stepIndex |
 		currentStepIndex := stepIndex.
 		self visit: stepNode ].
 	aScenarioOutlineAstNode examples

@@ -1003,6 +1003,49 @@ HeraScriptRunnerWithTextReporterTestCase >> testRunWithBackground [
 ]
 
 { #category : 'tests' }
+HeraScriptRunnerWithTextReporterTestCase >> testRunWithComments [
+
+	| text position |
+	subject scope: (HeraAcceptanceTestWithCommentsForTesting selector: #featureWithComments) asRunnerScope.
+	subject reporter: reporter.
+	subject run.
+	text := reporter text.
+	self assert: (text string includesSubstring: '	Scenario: Commented scenario
+		# First comment
+		Given I am ready
+		# I pause
+		Then I am done
+		# Last comment').
+	position := text string indexOfSubCollection: '# First comment'.
+	self assert: ((text attributesAt: position) includes: (TextColor color: (Color fromHexString: '8B949E'))).
+	self deny: subject isPaused.
+	self assert: subject result passedCount equals: 1
+]
+
+{ #category : 'tests' }
+HeraScriptRunnerWithTextReporterTestCase >> testRunWithCommentsInBackground [
+
+	| text position |
+	subject scope: (HeraAcceptanceTestWithCommentsForTesting selector: #featureWithCommentsInBackground) asRunnerScope.
+	subject reporter: reporter.
+	subject run.
+	text := reporter text.
+	self assert: (text string includesSubstring: '	Background:
+		# First comment
+		Given I am ready
+		# I pause').
+	self assert: (text string includesSubstring: '	Scenario: Scenario after background
+		# First comment [Background]
+		Given I am ready [Background]
+		# I pause [Background]
+		Then I am done').
+	position := text string indexOfSubCollection: '# First comment [Background]'.
+	self assert: ((text attributesAt: position) includes: (TextColor color: (Color fromHexString: '8B949E'))).
+	self deny: subject isPaused.
+	self assert: subject result passedCount equals: 1
+]
+
+{ #category : 'tests' }
 HeraScriptRunnerWithTextReporterTestCase >> testRunWithDataTable [
 
 	subject scope: (HeraAcceptanceTestExamplesForTesting selector: #featureWithDataTable) asRunnerScope.
@@ -1018,6 +1061,18 @@ HeraScriptRunnerWithTextReporterTestCase >> testRunWithDescriptionInBackground [
 	subject reporter: reporter.
 	subject run.
 	self assertText: reporter text equals: self expectedRunReportWithDescriptionInBackground
+]
+
+{ #category : 'tests' }
+HeraScriptRunnerWithTextReporterTestCase >> testRunWithOnlyComments [
+	"Comments are not steps, so this scenario is empty."
+
+	subject scope: (HeraAcceptanceTestWithCommentsForTesting selector: #featureWithOnlyComments) asRunnerScope.
+	subject reporter: reporter.
+	subject run.
+	self assert: (reporter text string includesSubstring: '# Given I am ready').
+	self assert: (reporter text string includesSubstring: 'There are no steps.').
+	self assert: subject result passedCount equals: 0
 ]
 
 { #category : 'tests' }
@@ -1062,6 +1117,29 @@ HeraScriptRunnerWithTextReporterTestCase >> testStepping [
 	self assertText: reporter text equals: (allOutput copyFrom: 1 to: 668). "Step 5"
 	subject runNext.
 	self assertText: reporter text equals: allOutput "Result summary"
+]
+
+{ #category : 'tests' }
+HeraScriptRunnerWithTextReporterTestCase >> testSteppingSkipsComments [
+
+	subject scope: (HeraAcceptanceTestWithCommentsForTesting selector: #featureWithComments) asRunnerScope.
+	subject reporter: reporter.
+	3 timesRepeat: [ subject runNext ].
+	self assert: (reporter text string endsWith: 'Given I am ready').
+	subject runNext.
+	self assert: (reporter text string endsWith: 'Then I am done')
+]
+
+{ #category : 'tests' }
+HeraScriptRunnerWithTextReporterTestCase >> testSteppingSkipsCommentsInBackground [
+
+	subject scope: (HeraAcceptanceTestWithCommentsForTesting selector: #featureWithCommentsInBackground) asRunnerScope.
+	subject reporter: reporter.
+	[ reporter text string endsWith: 'Given I am ready [Background]' ] whileFalse: [
+		subject hasRunAllScenarios ifTrue: [ ^ self fail: 'The background step was not stepped.' ].
+		subject runNext ].
+	subject runNext.
+	self assert: (reporter text string endsWith: 'Then I am done')
 ]
 
 { #category : 'tests' }

@@ -36,7 +36,7 @@ HeraAstNodeTestCase >> testIsScenarioNode [
 HeraAstNodeTestCase >> testIsStepNode [
 
 	| stepClasses nonStepClasses |
-	stepClasses := HeraStepAstNode allSubclasses.
+	stepClasses := HeraStepAstNode allSubclasses copyWithout: HeraCommentAstNode.
 	stepClasses do: [ :each | self assert: each new isStepNode ].
 	nonStepClasses := self describedClass allSubclasses removeAll: stepClasses; remove: HeraStepAstNode; yourself.
 	nonStepClasses do: [ :each | self deny: each new isStepNode ]

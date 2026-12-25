@@ -34,10 +34,8 @@ HeraRunnableScript >> addInstructionsForScenarios: scenarios of: aRuleOrFeature 
 		instructionCollection add: (HeraStartScenarioInstruction for: eachScenario).
 		instructionCollection add: HeraBeforeScenarioHookInstruction new.
 		aRuleOrFeature background ifNotNil: [ :background |
-			background steps do: [ :eachStep | | stepInstruction backgroundStepInstruction |
-				stepInstruction := self instructionForStep: eachStep.
-				backgroundStepInstruction := HeraBackgroundStepInstruction new stepInstruction: stepInstruction.
-				instructionCollection add: backgroundStepInstruction ] ].
+			background steps do: [ :eachStep |
+				instructionCollection add: (self backgroundInstructionForStep: eachStep) ] ].
 		eachScenario steps do: [ :eachStep |
 			instructionCollection add: (self instructionForStep: eachStep) ].
 		instructionCollection add: HeraAfterScenarioHookInstruction new.
@@ -48,6 +46,13 @@ HeraRunnableScript >> addInstructionsForScenarios: scenarios of: aRuleOrFeature 
 HeraRunnableScript >> atEndOfScenario [
 
 	^ self peekNextInstruction isScenarioEnd
+]
+
+{ #category : 'private' }
+HeraRunnableScript >> backgroundInstructionForStep: aStep [
+
+	aStep isComment ifTrue: [ ^ HeraBackgroundCommentInstruction for: aStep ].
+	^ HeraBackgroundStepInstruction new stepInstruction: (self instructionForStep: aStep)
 ]
 
 { #category : 'building' }
@@ -120,6 +125,7 @@ HeraRunnableScript >> initializeInstructions [
 { #category : 'private' }
 HeraRunnableScript >> instructionForStep: aStep [
 
+	aStep isComment ifTrue: [ ^ HeraCommentInstruction for: aStep ].
 	aStep description = 'I pause' ifTrue: [ ^ HeraPauseInstruction for: aStep ].
 	^ HeraRunStepInstruction for: aStep
 ]

@@ -30,6 +30,16 @@ HeraParserTestCase >> parseFeature: aScript [
 	^ subject parseFeature
 ]
 
+{ #category : 'tests - comments' }
+HeraParserTestCase >> stepsOfScenarioWithLines: lines [
+
+	| script ast |
+	script := String cr join: #('Feature: With comments' '	Scenario: Commented') , (lines collect: [ :each | '		' , each ]).
+	ast := self parseFeature: script.
+	self assert: ast isNotNil.
+	^ ast scenarios first steps
+]
+
 { #category : 'tests' }
 HeraParserTestCase >> testAstContainsTextPositions [
 
@@ -156,6 +166,135 @@ HeraParserTestCase >> testParseBackgroundWithWhenStep [
 					When I have credentials to sign in
 
 				Scenario: Successful sign-in'
+]
+
+{ #category : 'tests - comments' }
+HeraParserTestCase >> testParseCommentAfterDataTable [
+
+	| steps |
+	steps := self stepsOfScenarioWithLines: #('Given a table' '| 1 |' '# A comment' 'Then another step').
+	self assert: steps size equals: 3.
+	self assert: steps second text equals: 'A comment'
+]
+
+{ #category : 'tests - comments' }
+HeraParserTestCase >> testParseCommentBeforeNextScenario [
+	"Comments belong to the scenario that precedes them."
+
+	| ast |
+	ast := self parseFeature: 'Feature: With comments
+	Scenario: One
+		Given a step
+		# And a disabled step
+
+	@tag
+	Scenario: Two
+		Given a step'.
+	self assert: ast scenarios size equals: 2.
+	self assert: ast scenarios first steps second text equals: 'And a disabled step'.
+	self assert: ast scenarios second tags size equals: 1
+]
+
+{ #category : 'tests - comments' }
+HeraParserTestCase >> testParseCommentPosition [
+
+	| script comment |
+	script := 'Feature: With comments
+	Scenario: Commented
+		Given a step
+		# A comment
+		Then another step'.
+	comment := (self parseFeature: script) scenarios first steps second.
+	self assert: (script copyFrom: comment start to: comment end) equals: '# A comment'
+]
+
+{ #category : 'tests - comments' }
+HeraParserTestCase >> testParseComments [
+
+	| steps |
+	steps := self stepsOfScenarioWithLines: #('# First' 'Given a step' '' '#   Second  ' '#' 'Then another step' '#Last').
+	self assert: (steps collect: [ :each | each class ]) asArray equals: {
+		HeraCommentAstNode . HeraGivenAstNode . HeraCommentAstNode . HeraCommentAstNode . HeraThenAstNode . HeraCommentAstNode }.
+	self
+		assert: ((steps select: [ :each | each isCommentNode ]) collect: [ :each | each text ]) asArray
+		equals: #('First' 'Second' '' 'Last')
+]
+
+{ #category : 'tests - comments' }
+HeraParserTestCase >> testParseCommentsAfterDescription [
+
+	| scenario |
+	scenario := (self parseFeature: 'Feature: With comments
+	Scenario: Commented
+		A description
+		# in the description
+		of three lines
+
+		# A comment
+
+		# Another comment
+		Given a step') scenarios first.
+	self assert: scenario description lines asArray equals: #('A description' '# in the description' 'of three lines').
+	self assert: scenario steps size equals: 3.
+	self assert: scenario steps first text equals: 'A comment'.
+	self assert: scenario steps second text equals: 'Another comment'
+]
+
+{ #category : 'tests - comments' }
+HeraParserTestCase >> testParseCommentsInBackground [
+
+	| background |
+	background := (self parseFeature: 'Feature: With comments
+	Background:
+		A description
+		# in the description
+		of three lines
+
+		# First
+		Given a step
+		# Last
+
+	Scenario: One
+		When another step') background.
+	self assert: background description lines asArray equals: #('A description' '# in the description' 'of three lines').
+	self assert: (background steps collect: [ :each | each isCommentNode ]) asArray equals: #(true false true).
+	self assert: background steps first text equals: 'First'.
+	self assert: background steps third text equals: 'Last'
+]
+
+{ #category : 'tests - comments' }
+HeraParserTestCase >> testParseCommentsInBackgroundOfRule [
+
+	| rule |
+	rule := (self parseFeature: 'Feature: With comments
+	Rule: A rule
+		Background:
+			# First
+			Given a step
+
+		Scenario: One
+			When another step') rules first.
+	self assert: rule background description isNil.
+	self assert: rule background steps size equals: 2.
+	self assert: rule background steps first text equals: 'First'.
+	self assert: rule scenarios size equals: 1
+]
+
+{ #category : 'tests - comments' }
+HeraParserTestCase >> testParseCommentsInScenarioOutline [
+
+	| outline |
+	outline := (self parseFeature: 'Feature: With comments
+	Scenario Outline: Buying <fruit>
+		# First
+		When I buy <fruit>
+		# Last
+
+		Examples:
+			| fruit  |
+			| apples |') scenarios first.
+	self assert: (outline steps collect: [ :each | each isCommentNode ]) asArray equals: #(true false true).
+	self assert: outline examples examplesDataTable dataTable rows size equals: 2
 ]
 
 { #category : 'tests - data table' }
@@ -1399,6 +1538,23 @@ HeraParserTestCase >> testParseFullFeature [
 	self assert: stepNode description equals: 'I see the home page'
 ]
 
+{ #category : 'tests - comments' }
+HeraParserTestCase >> testParseHashInDocString [
+
+	| steps |
+	steps := self stepsOfScenarioWithLines: #('Given a text' '"""' '# No comment' '"""').
+	self assert: steps size equals: 1.
+	self assert: steps first argument docString lines asArray equals: #('# No comment')
+]
+
+{ #category : 'tests - comments' }
+HeraParserTestCase >> testParseHashInStep [
+
+	| steps |
+	steps := self stepsOfScenarioWithLines: #('Given #12 is open' 'Then #12 is closed # really').
+	self assert: (steps collect: [ :each | each description ]) asArray equals: #('#12 is open' '#12 is closed # really')
+]
+
 { #category : 'tests - scenario' }
 HeraParserTestCase >> testParseMultipleScenariosWithTags [
 
@@ -1794,6 +1950,18 @@ HeraParserTestCase >> testParseTree [
 		HeraDataTreeItem new level: 2; text: 'Mary' }).
 	self assert: thenStepNode start equals: 93.
 	self assert: thenStepNode end equals: 192
+]
+
+{ #category : 'tests - comments' }
+HeraParserTestCase >> testParseWhenStepAfterCommentInBackgroundIsNotAllowed [
+
+	| ast |
+	ast := self parseFeature: 'Feature: With comments
+	Background:
+		# A comment
+		When a step'.
+	self assert: ast isNil.
+	self assert: subject parseError messageText equals: 'This step is not allowed in a background'
 ]
 
 { #category : 'tests - parsing errors' }

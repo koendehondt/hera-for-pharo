@@ -206,6 +206,15 @@ HeraFeatureMethodGenerator >> visitButAstNode: aGivenAstNode [
 ]
 
 { #category : 'visiting' }
+HeraFeatureMethodGenerator >> visitCommentAstNode: aCommentAstNode [
+
+	stream
+		crtab: indentation;
+		nextPutAll: 'comment: ';
+		print: aCommentAstNode text
+]
+
+{ #category : 'visiting' }
 HeraFeatureMethodGenerator >> visitDataTableStepArgumentAstNode: aDataTableStepArgumentAstNode [
 
 	stream nextPutAll: ' with: '.
@@ -304,7 +313,7 @@ HeraFeatureMethodGenerator >> visitFeatureAstNode: aFeatureAstNode [
 			space;
 			nextPut: $}.
 		self decreaseIndentation.
-		(aFeatureAstNode description isNotNil or: [ aFeatureAstNode background isNotNil or: [ aFeatureAstNode scenarios isNotEmpty ] ]) ifTrue: [ stream nextPut: $; ].
+		(aFeatureAstNode description isNotNil or: [ aFeatureAstNode background isNotNil or: [ aFeatureAstNode scenarios isNotEmpty or: [ aFeatureAstNode rules isNotEmpty ] ] ]) ifTrue: [ stream nextPut: $; ].
 		self decreaseIndentation ].
 	aFeatureAstNode description ifNotNil: [ :description |
 		self increaseIndentation.
@@ -314,7 +323,7 @@ HeraFeatureMethodGenerator >> visitFeatureAstNode: aFeatureAstNode [
 	aFeatureAstNode background ifNotNil: [ :background |
 		self increaseIndentation.
 		self visit: background.
-		aFeatureAstNode scenarios ifNotEmpty: [ stream nextPut: $; ].
+		(aFeatureAstNode scenarios isNotEmpty or: [ aFeatureAstNode rules isNotEmpty ]) ifTrue: [ stream nextPut: $; ].
 		self decreaseIndentation ].
 	aFeatureAstNode scenarios ifNotEmpty: [
 		self increaseIndentation.

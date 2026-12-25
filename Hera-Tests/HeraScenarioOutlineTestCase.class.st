@@ -53,6 +53,21 @@ HeraScenarioOutlineTestCase >> testAsScenariosWithUnresolvedParameters [
 ]
 
 { #category : 'tests' }
+HeraScenarioOutlineTestCase >> testCommentsAreNotResolved [
+
+	subject
+		title: 'Buying <fruit>';
+		comment: 'About <fruit>';
+		when: 'I buy <fruit>';
+		examples: (HeraDataTable new data: {
+			{ 'fruit' } .
+			{ 'apples' } }).
+	self
+		assert: subject asScenariosWithResolvedParameters first steps first
+		equals: (HeraCommentStep new text: 'About <fruit>')
+]
+
+{ #category : 'tests' }
 HeraScenarioOutlineTestCase >> testExamples [
 
 	| dataTable |
