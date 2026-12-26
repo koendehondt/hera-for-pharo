@@ -7,6 +7,15 @@ Class {
 }
 
 { #category : 'helpers' }
+HeraLinterTestCase >> acceptanceTestWithSteps: anArrayOfMethodSources [
+
+	| class |
+	class := HeraAcceptanceTest newAnonymousSubclass.
+	anArrayOfMethodSources do: [ :each | class compile: each ].
+	^ class new
+]
+
+{ #category : 'helpers' }
 HeraLinterTestCase >> assertWarning: aString start: startInteger end: endInteger [
 
 	| warning |
@@ -55,6 +64,47 @@ HeraLinterTestCase >> parseFeature: aScript [
 	| parser |
 	parser := HeraParser new initializeParserWith: aScript.
 	^ parser parseFeature
+]
+
+{ #category : 'tests' }
+HeraLinterTestCase >> testAmbiguousStep [
+
+	| acceptanceTest className |
+	acceptanceTest := self acceptanceTestWithSteps: {
+		'stepIPress: aKey <heraStepDefinition: #(#When #match ''I press {}'')>' .
+		'stepIPressButton: aLabel <heraStepDefinition: #(#When #match ''I press the {string} button'')>' }.
+	className := acceptanceTest class name.
+	self
+		assert: (self warningTextsAfterLinting: '
+			Feature: Saving
+				Scenario: Saving a document
+					When I press enter
+					And I press the "Save" button' for: acceptanceTest)
+		equals: {
+			'And I press the "Save" button' ->
+				('This step matches more than one step definition: {1}>>#stepIPress:, {1}>>#stepIPressButton:.' format: { className }) }
+]
+
+{ #category : 'tests' }
+HeraLinterTestCase >> testAmbiguousStepInScenarioOutline [
+	"One of the examples makes the step ambiguous."
+
+	| acceptanceTest |
+	acceptanceTest := self acceptanceTestWithSteps: #(
+		'stepIBuy: aNumber <heraStepDefinition: #(#When #match ''I buy {int} apples'')>'
+		'stepIBuySome: aString <heraStepDefinition: #(#When #match ''I buy {word} apples'')>' ).
+	self
+		assert: (self warningTextsAfterLinting: '
+			Feature: Fruit
+				Scenario Outline: Buying apples
+					When I buy <number> apples
+					Examples:
+						| number |
+						| some   |
+						| 5      |' for: acceptanceTest)
+		equals: {
+			'When I buy <number> apples' ->
+				('This step matches more than one step definition: {1}>>#stepIBuy:, {1}>>#stepIBuySome:.' format: { acceptanceTest class name }) }
 ]
 
 { #category : 'tests' }
@@ -674,6 +724,21 @@ HeraLinterTestCase >> testStepParametersAreNotAllowedInScenario [
 ]
 
 { #category : 'tests' }
+HeraLinterTestCase >> testStepWithExactDefinitionIsNotAmbiguous [
+	"An exact step definition has priority over the ones with a pattern."
+
+	self
+		assert: (self warningTextsAfterLinting: '
+			Feature: Saving
+				Scenario: Saving a document
+					When I press enter' for: (self acceptanceTestWithSteps: #(
+						'stepIPressEnter <heraStepDefinition: #(#When ''I press enter'')>'
+						'stepIPress: aKey <heraStepDefinition: #(#When #match ''I press {}'')>'
+						'stepI: anAction <heraStepDefinition: #(#When #regex ''I (.*)'')>' )))
+		equals: #()
+]
+
+{ #category : 'tests' }
 HeraLinterTestCase >> testThenCannotBeTheFirstStep [
 
 	| noWarnings |
@@ -717,4 +782,14 @@ HeraLinterTestCase >> testXmlInDocStringOfScenarioDoesNotTriggerParameterWarning
 	self deny: noWarnings.
 	self assert: subject warnings size equals: 1.
 	self assertWarning: 'This step has no definition.' start: 64 end: 144
+]
+
+{ #category : 'helpers' }
+HeraLinterTestCase >> warningTextsAfterLinting: aScript for: anAcceptanceTest [
+	"Answer an association for each warning, with the script text it is about and its message."
+
+	subject acceptanceTest: anAcceptanceTest.
+	self lintFeature: aScript.
+	^ subject warnings collect: [ :each |
+		(aScript copyFrom: each start to: each end) trimBoth -> each message ] as: Array
 ]

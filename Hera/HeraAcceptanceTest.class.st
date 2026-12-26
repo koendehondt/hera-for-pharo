@@ -116,6 +116,16 @@ HeraAcceptanceTest >> allAcceptanceTestClassesProvidingStepDefinitions [
 	^ classes reverse
 ]
 
+{ #category : 'accessing' }
+HeraAcceptanceTest >> ambiguousStepMethodsFor: aStepAstNode in: aScenarioOutlineAstNode [
+	"Answer the step methods for the first example that makes the step ambiguous, or an empty array."
+
+	(self resolvedDescriptionsOf: aStepAstNode in: aScenarioOutlineAstNode) do: [ :each | | stepMethods |
+		stepMethods := self stepMethodsForStepDescription: each.
+		stepMethods size > 1 ifTrue: [ ^ stepMethods ] ].
+	^ #()
+]
+
 { #category : 'converting' }
 HeraAcceptanceTest >> asRunnerScope [
 
@@ -449,6 +459,20 @@ HeraAcceptanceTest >> stepIStopTheStopwatch [
 	<heraStepDefinition: #(When 'I stop the stopwatch')>
 
 	self stateAt: #stopwatchEnd put: DateAndTime now
+]
+
+{ #category : 'accessing' }
+HeraAcceptanceTest >> stepMethodsForStepDescription: aString [
+	"Answer all step methods that can run for the step. An exact step definition has priority over the ones with a pattern.
+	There is no priority between step definitions with a pattern, so the step is ambiguous when there is more than one step method."
+
+	| stepMethods |
+	exactStepDefinitions at: (HeraExactStepDefinition for: aString) ifPresent: [ :executableStep |
+		^ { executableStep stepMethod } ].
+	stepMethods := OrderedCollection new.
+	patternStepDefinitions keysAndValuesDo: [ :stepDefinition :executableStep |
+		(stepDefinition matches: aString) ifTrue: [ stepMethods add: executableStep stepMethod ] ].
+	^ (stepMethods sorted: [ :some :other | some printString <= other printString ]) asArray
 ]
 
 { #category : 'steps' }

@@ -27,6 +27,17 @@ HeraLinter >> acceptanceTest: anAcceptanceTest [
 ]
 
 { #category : 'private' }
+HeraLinter >> checkAmbiguityOf: aStepAstNode [
+
+	| stepMethods message |
+	stepMethods := acceptanceTest ambiguousStepMethodsFor: aStepAstNode in: currentScenarioOutlineAstNode.
+	stepMethods ifEmpty: [ ^ self ].
+	message := 'This step matches more than one step definition: {1}.' format: {
+		', ' join: (stepMethods collect: [ :each | each printString ]) }.
+	self warn: message from: aStepAstNode start to: aStepAstNode end
+]
+
+{ #category : 'private' }
 HeraLinter >> checkColonAfterKeyword: aStepAstNode [
 
 	aStepAstNode description first = $: ifTrue: [
@@ -36,8 +47,10 @@ HeraLinter >> checkColonAfterKeyword: aStepAstNode [
 { #category : 'private' }
 HeraLinter >> checkStepDefinitionFor: aStepAstNode [
 
-	(self stepDefinitionExists: aStepAstNode) ifTrue: [ ^ self ].
-	self warnMissingStepDefinitionFrom: aStepAstNode start to: aStepAstNode end
+	(self isImplicitlyDefinedStep: aStepAstNode description) ifTrue: [ ^ self ].
+	(self stepDefinitionExists: aStepAstNode)
+		ifTrue: [ self checkAmbiguityOf: aStepAstNode ]
+		ifFalse: [ self warnMissingStepDefinitionFrom: aStepAstNode start to: aStepAstNode end ]
 ]
 
 { #category : 'private' }
