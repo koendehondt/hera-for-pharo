@@ -215,6 +215,20 @@ HeraLinterTestCase >> testDuplicateScenarioTitle [
 ]
 
 { #category : 'tests' }
+HeraLinterTestCase >> testDuplicateScenarioTitleInRule [
+	"There is no warning about the title of the rule."
+
+	self deny: (self lintFeature: '
+			Feature: User management
+				Rule: Managing users
+					Scenario: Adding a user
+					Scenario: Adding a user').
+	self
+		assert: (subject warnings collect: [ :each | each message ]) asArray
+		equals: #( 'This scenario has the same title as a previous one.' )
+]
+
+{ #category : 'tests' }
 HeraLinterTestCase >> testFeatureTitleStartsWithUppercaseLetter [
 
 	self
@@ -354,6 +368,16 @@ HeraLinterTestCase >> testNoColonAfterWhenStepKeyword [
 ]
 
 { #category : 'tests' }
+HeraLinterTestCase >> testRuleCanHaveTitleOfScenarioInPreviousRule [
+
+	self assert: (self lintFeature: '
+			Feature: User management
+				Rule: Managing users
+					Scenario: Signing in
+				Rule: Signing in')
+]
+
+{ #category : 'tests' }
 HeraLinterTestCase >> testRuleTitleStartsWithUppercaseLetter [
 
 	self
@@ -364,6 +388,15 @@ HeraLinterTestCase >> testRuleTitleStartsWithUppercaseLetter [
 			Feature: Signing in
 
 				Rule: only administrators are allowed to manage users'
+]
+
+{ #category : 'tests' }
+HeraLinterTestCase >> testScenarioCanHaveTitleOfItsRule [
+
+	self assert: (self lintFeature: '
+			Feature: User management
+				Rule: Managing users
+					Scenario: Managing users')
 ]
 
 { #category : 'tests' }

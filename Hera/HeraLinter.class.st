@@ -294,7 +294,8 @@ HeraLinter >> visitTitleAstNode: aTitleAstNode [
 	(currentScenarioAstNode isNotNil or: [ currentScenarioOutlineAstNode isNotNil ]) ifTrue: [
 		(scenarioTitles includes: title) ifTrue: [
 			self warn: 'This scenario has the same title as a previous one.' from: aTitleAstNode start to: aTitleAstNode end ].
-		scenarioTitles add: title ].
+		scenarioTitles add: title.
+		^ self ].
 	currentRuleAstNode ifNotNil: [
 		(ruleTitles includes: title) ifTrue: [
 			self warn: 'This rule has the same title as a previous one.' from: aTitleAstNode start to: aTitleAstNode end ].
