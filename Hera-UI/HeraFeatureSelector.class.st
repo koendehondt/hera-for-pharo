@@ -161,9 +161,10 @@ HeraFeatureSelector >> connectPresenters [
 { #category : 'actions' }
 HeraFeatureSelector >> debugSelectedFeatures [
 
-	(self instantiate: HeraRunner)
-		open;
-		debugScope: self runnerScopeForSelectedFeatures filteredBy: self scenarioFilter
+	self withScenarioFilterDo: [ :filter |
+		(self instantiate: HeraRunner)
+			open;
+			debugScope: self runnerScopeForSelectedFeatures filteredBy: filter ]
 ]
 
 { #category : 'layout' }
@@ -237,6 +238,7 @@ HeraFeatureSelector >> heraPresenterAt: aPresenterName ifAbsent: absentBlock [
 	| mapping |
 	mapping := Dictionary new
 		add: 'Features' -> classesAndFeatures;
+		add: 'Tags' -> tags;
 		add: addAcceptanceTestClassButton help -> addAcceptanceTestClassButton;
 		add: addFeatureButton help -> addFeatureButton;
 		add: browseStepsButton help -> browseStepsButton;
@@ -422,18 +424,20 @@ HeraFeatureSelector >> removeSelectionInClassesAndFeatures [
 { #category : 'actions' }
 HeraFeatureSelector >> runAllFeatures [
 
-	^ (self instantiate: HeraRunner)
-		open;
-		runScope: self scope asRunnerScope filteredBy: self scenarioFilter;
-		yourself
+	^ self withScenarioFilterDo: [ :filter |
+		(self instantiate: HeraRunner)
+			open;
+			runScope: self scope asRunnerScope filteredBy: filter;
+			yourself ]
 ]
 
 { #category : 'actions' }
 HeraFeatureSelector >> runSelectedFeatures [
 
-	(self instantiate: HeraRunner)
-		open;
-		runScope: self runnerScopeForSelectedFeatures filteredBy: self scenarioFilter
+	self withScenarioFilterDo: [ :filter |
+		(self instantiate: HeraRunner)
+			open;
+			runScope: self runnerScopeForSelectedFeatures filteredBy: filter ]
 ]
 
 { #category : 'private' }
@@ -463,8 +467,9 @@ HeraFeatureSelector >> saveFeatures [
 
 { #category : 'private' }
 HeraFeatureSelector >> scenarioFilter [
+	"Signal a HeraTagExpressionError when the tag expression is not valid."
 
-	^ tags text
+	^ tags text trimBoth
 		ifEmpty: [ HeraNoFilter new ]
 		ifNotEmpty: [ :tagExpression | HeraTagFilter for: tagExpression ]
 ]
@@ -524,9 +529,10 @@ HeraFeatureSelector >> setupAfterOpening [
 { #category : 'actions' }
 HeraFeatureSelector >> stepSelectedFeatures [
 
-	(self instantiate: HeraRunner)
-		open;
-		stepScope: self runnerScopeForSelectedFeatures filteredBy: self scenarioFilter
+	self withScenarioFilterDo: [ :filter |
+		(self instantiate: HeraRunner)
+			open;
+			stepScope: self runnerScopeForSelectedFeatures filteredBy: filter ]
 ]
 
 { #category : 'private' }
@@ -569,4 +575,17 @@ HeraFeatureSelector >> updateClassesAndFeaturesAfterAddingFeatureMethod: feature
 HeraFeatureSelector >> whenFeatureSelectionChangedDo: aBlock [
 
 	featureSelectionChangedBlock := aBlock
+]
+
+{ #category : 'private' }
+HeraFeatureSelector >> withScenarioFilterDo: aBlock [
+	"Evaluate the block with the scenario filter. When the tag expression is not valid, inform the user instead."
+
+	| filter |
+	filter := [ self scenarioFilter ]
+		on: HeraTagExpressionError
+		do: [ :error |
+			self inform: 'The tag expression is not valid. ' , error messageText.
+			^ nil ].
+	^ aBlock value: filter
 ]

@@ -13,6 +13,12 @@ HeraTagFilterTestCase >> describedClass [
 ]
 
 { #category : 'tests' }
+HeraTagFilterTestCase >> testInvalidTagExpression [
+
+	self should: [ subject tagExpression: '@smoke and' ] raise: HeraTagExpressionError
+]
+
+{ #category : 'tests' }
 HeraTagFilterTestCase >> testRejectsScenarioWithoutMatchingTag [
 
 	| scenario |
@@ -58,4 +64,18 @@ HeraTagFilterTestCase >> testSelectsScenarioWithMultipleTags [
 	subject tagExpression: '@smoke'.
 	scenario := HeraScenario new tags: #(#regression #smoke).
 	self assert: (subject selects: scenario)
+]
+
+{ #category : 'tests' }
+HeraTagFilterTestCase >> testTagExpressionIncludesInheritedTags [
+
+	| scenario |
+	scenario := HeraScenario new
+		tags: #( #smoke );
+		inheritedTags: #( #slow );
+		yourself.
+	subject tagExpression: '@smoke and @slow'.
+	self assert: (subject selects: scenario).
+	subject tagExpression: '@smoke and not @slow'.
+	self deny: (subject selects: scenario)
 ]

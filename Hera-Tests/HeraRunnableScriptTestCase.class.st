@@ -480,6 +480,17 @@ HeraRunnableScriptTestCase >> testInstructionsWithStarSteps [
 ]
 
 { #category : 'tests - filtering' }
+HeraRunnableScriptTestCase >> testInstructionsWithTagExpression [
+
+	| acceptanceTest feature |
+	acceptanceTest := HeraAcceptanceTestWithTwoFeaturesForTesting selector: #featureOne.
+	feature := acceptanceTest feature.
+	subject acceptanceTests: { acceptanceTest }.
+	subject filter: (HeraTagFilter for: '@tag_feature_one and not @tag_scenario_1B').
+	self assertInstructionsFor: feature scenarios first in: acceptanceTest
+]
+
+{ #category : 'tests - filtering' }
 HeraRunnableScriptTestCase >> testInstructionsWithTagFilterForFeature [
 
 	| acceptanceTest scenarios feature |

@@ -2,7 +2,7 @@ Class {
 	#name : 'HeraTagFilter',
 	#superclass : 'HeraFilter',
 	#instVars : [
-		'tagExpression'
+		'predicate'
 	],
 	#category : 'Hera-Running',
 	#package : 'Hera',
@@ -18,18 +18,13 @@ HeraTagFilter class >> for: tagExpression [
 { #category : 'filtering' }
 HeraTagFilter >> selects: aFilterable [
 
-	| tags tag |
 	(aFilterable isMemberOf: HeraScenario) ifFalse: [ ^ true ].
-	tags := (tagExpression splitOn: Character space).
-	tags size > 1 ifTrue: [ ^ true ]. "Real tag expressions are not supported yet."
-	tag := tags first.
-	(tag first = $@) ifFalse: [ ^ true ]. "This should be verified before getting here."
-	tag := tag allButFirst.
-	^ (aFilterable tags includes: tag) or: [ aFilterable inheritedTags includes: tag ]
+	^ predicate value: aFilterable tags asArray , aFilterable inheritedTags asArray
 ]
 
 { #category : 'accessing' }
-HeraTagFilter >> tagExpression: aTagExpression [
+HeraTagFilter >> tagExpression: aString [
+	"Signal a HeraTagExpressionError when the tag expression is not valid."
 
-	tagExpression := aTagExpression
+	predicate := HeraTagExpressionParser new parse: aString
 ]
