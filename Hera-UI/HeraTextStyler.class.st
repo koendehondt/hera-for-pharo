@@ -5,7 +5,10 @@ I use the scanner instead of the parser, because a script is usually incomplete 
 "
 Class {
 	#name : 'HeraTextStyler',
-	#superclass : 'SHTextStyler',
+	#superclass : 'Object',
+	#instVars : [
+		'view'
+	],
 	#category : 'Hera-UI-Feature Browser',
 	#package : 'Hera-UI',
 	#tag : 'Feature Browser'
@@ -69,6 +72,17 @@ HeraTextStyler >> removeStylesFrom: aText [
 		by: [ :each | each ]
 ]
 
+{ #category : 'styling' }
+HeraTextStyler >> style: aText [
+	"Style a copy, and let the view take over its attributes."
+
+	| text |
+	aText ifEmpty: [ ^ self ].
+	text := aText copy.
+	self privateStyle: text.
+	view ifNotNil: [ :stylerView | stylerView stylerStyled: text ]
+]
+
 { #category : 'private' }
 HeraTextStyler >> styleTextToken: aTextToken after: previousToken in: aText [
 
@@ -91,8 +105,21 @@ HeraTextStyler >> styleToken: aToken after: previousToken in: aText [
 		self color: color from: aToken start to: aToken end in: aText ]
 ]
 
+{ #category : 'styling' }
+HeraTextStyler >> styledTextFor: aText [
+
+	^ self privateStyle: aText
+]
+
 { #category : 'accessing' }
 HeraTextStyler >> syntaxTheme [
 
 	^ Hera settings syntaxTheme
+]
+
+{ #category : 'accessing' }
+HeraTextStyler >> view: aView [
+	"The view is the decorator of the text area. It receives the styled copy of the text."
+
+	view := aView
 ]
