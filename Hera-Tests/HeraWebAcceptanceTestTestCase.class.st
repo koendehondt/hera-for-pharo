@@ -14,11 +14,12 @@ HeraWebAcceptanceTestTestCase >> describedClass [
 
 { #category : 'tests' }
 HeraWebAcceptanceTestTestCase >> testPressSteps [
+	"Compare selectors, because step methods are wrapped when the code coverage is measured on CI."
 
 	self
-		assert: (subject stepMethodsForStepDescription: 'I press the enter key')
-		equals: { HeraWebAcceptanceTest >> #stepIPress: }.
+		assert: ((subject stepMethodsForStepDescription: 'I press the enter key') collect: [ :each | each selector ])
+		equals: #( #stepIPress: ).
 	self
-		assert: (subject stepMethodsForStepDescription: 'I press the "Save" button')
-		equals: { HeraWebAcceptanceTest >> #stepIPressButton: }
+		assert: ((subject stepMethodsForStepDescription: 'I press the "Save" button') collect: [ :each | each selector ])
+		equals: #( #stepIPressButton: )
 ]
