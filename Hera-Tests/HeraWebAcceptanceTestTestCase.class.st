@@ -11,3 +11,14 @@ HeraWebAcceptanceTestTestCase >> describedClass [
 
 	^ HeraWebAcceptanceTest
 ]
+
+{ #category : 'tests' }
+HeraWebAcceptanceTestTestCase >> testPressSteps [
+
+	self
+		assert: (subject stepMethodsForStepDescription: 'I press the enter key')
+		equals: { HeraWebAcceptanceTest >> #stepIPress: }.
+	self
+		assert: (subject stepMethodsForStepDescription: 'I press the "Save" button')
+		equals: { HeraWebAcceptanceTest >> #stepIPressButton: }
+]

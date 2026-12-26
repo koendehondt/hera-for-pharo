@@ -117,7 +117,7 @@ HeraWebAcceptanceTest >> stepIOpenURL: url [
 { #category : 'steps' }
 HeraWebAcceptanceTest >> stepIPress: aKey [
 
-	<heraStepDefinition: #(When match 'I press {}')>
+	<heraStepDefinition: #(When match 'I press the {word} key')>
 
 	self press: aKey
 ]
