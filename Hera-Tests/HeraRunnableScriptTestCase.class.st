@@ -216,6 +216,45 @@ HeraRunnableScriptTestCase >> testInstructionsForScenarioOutline [
 ]
 
 { #category : 'tests' }
+HeraRunnableScriptTestCase >> testInstructionsForScenarioOutlineInRule [
+
+	| acceptanceTest rule scenarios firstScenario secondScenario |
+	acceptanceTest := HeraAcceptanceTestExamplesForTesting selector: #featureWithScenarioOutlineInRule.
+	subject acceptanceTests: { acceptanceTest }.
+	rule := acceptanceTest feature rules first.
+	scenarios := rule scenariosWithResolvedParameters.
+	self assert: scenarios size equals: 2.
+	firstScenario := scenarios first.
+	self assert: firstScenario title equals: 'Counting apples'.
+	self assert: firstScenario steps first description equals: 'I own 5 "apples"'.
+	self assert: firstScenario steps second description equals: 'I buy 2 "apples"'.
+	secondScenario := scenarios second.
+	self assert: secondScenario title equals: 'Counting oranges'.
+	self assert: secondScenario steps first description equals: 'I own 8 "oranges"'.
+	self assert: secondScenario steps second description equals: 'I buy 1 "oranges"'.
+	self assert: subject instructions equals: {
+		(HeraStartFeaturesInstruction for: 1) .
+		(HeraStartFeatureInstruction for: acceptanceTest) .
+		(HeraStartRuleInstruction for: rule) .
+		(HeraStartScenarioInstruction for: firstScenario) .
+		HeraBeforeScenarioHookInstruction new .
+		(HeraRunStepInstruction for: firstScenario steps first) .
+		(HeraRunStepInstruction for: firstScenario steps second) .
+		HeraAfterScenarioHookInstruction new .
+		HeraEndScenarioInstruction new .
+		(HeraStartScenarioInstruction for: secondScenario) .
+		HeraBeforeScenarioHookInstruction new .
+		(HeraRunStepInstruction for: secondScenario steps first) .
+		(HeraRunStepInstruction for: secondScenario steps second) .
+		HeraAfterScenarioHookInstruction new .
+		HeraEndScenarioInstruction new .
+		HeraEndRuleInstruction new .
+		HeraEndFeatureInstruction new .
+		HeraEndFeaturesInstruction new .
+		HeraResultSummaryInstruction new } asOrderedCollection
+]
+
+{ #category : 'tests' }
 HeraRunnableScriptTestCase >> testInstructionsWithBackground [
 
 	| acceptanceTest firstScenario secondScenario feature firstScenarioSteps secondScenarioSteps instructions backgroundStep backgroundInstruction |
@@ -303,6 +342,35 @@ HeraRunnableScriptTestCase >> testInstructionsWithFilterForOneScenarioInOneFeatu
 ]
 
 { #category : 'tests - filtering' }
+HeraRunnableScriptTestCase >> testInstructionsWithFilterForOneScenarioInRule [
+	"The background of the feature is reported, because its steps run before the scenario in the rule."
+
+	| acceptanceTest feature rule scenario |
+	acceptanceTest := HeraAcceptanceTestExamplesForTesting selector: #featureWithRules.
+	feature := acceptanceTest feature.
+	rule := feature rules second.
+	scenario := rule scenarios first.
+	subject acceptanceTests: { acceptanceTest }.
+	subject filter: (HeraScenarioTitleFilter new title: scenario title).
+	self assert: subject instructions equals: {
+		(HeraStartFeaturesInstruction for: 1) .
+		(HeraStartFeatureInstruction for: acceptanceTest) .
+		(HeraBackgroundInstruction new background: feature background) .
+		(HeraStartRuleInstruction for: rule) .
+		(HeraStartScenarioInstruction for: scenario) .
+		HeraBeforeScenarioHookInstruction new .
+		(HeraBackgroundStepInstruction new stepInstruction: (HeraRunStepInstruction for: feature background steps first)) .
+		(HeraRunStepInstruction for: scenario steps first) .
+		(HeraRunStepInstruction for: scenario steps second) .
+		HeraAfterScenarioHookInstruction new .
+		HeraEndScenarioInstruction new .
+		HeraEndRuleInstruction new .
+		HeraEndFeatureInstruction new .
+		HeraEndFeaturesInstruction new .
+		HeraResultSummaryInstruction new } asOrderedCollection
+]
+
+{ #category : 'tests - filtering' }
 HeraRunnableScriptTestCase >> testInstructionsWithFilterForOneScenarioInTwoFeatures [
 
 	| acceptanceTest1 acceptanceTest2 scenarios feature |
@@ -350,6 +418,7 @@ HeraRunnableScriptTestCase >> testInstructionsWithRules [
 		(HeraBackgroundInstruction new background: (vars at: #firstRule) background) .
 		(HeraStartScenarioInstruction for: (vars at: #firstRule) scenarios first) .
 		HeraBeforeScenarioHookInstruction new .
+		(HeraBackgroundStepInstruction new stepInstruction: (HeraRunStepInstruction for: feature background steps first)).
 		(HeraBackgroundStepInstruction new stepInstruction: (HeraRunStepInstruction for: (vars at: #firstRule) background steps first)).
 		(HeraRunStepInstruction for: stepsInFirstScenarioInFirstRule first) .
 		(HeraRunStepInstruction for: stepsInFirstScenarioInFirstRule second) .
@@ -358,6 +427,7 @@ HeraRunnableScriptTestCase >> testInstructionsWithRules [
 		HeraEndScenarioInstruction new .
 		(HeraStartScenarioInstruction for: secondScenarioInFirstRule) .
 		HeraBeforeScenarioHookInstruction new .
+		(HeraBackgroundStepInstruction new stepInstruction: (HeraRunStepInstruction for: feature background steps first)).
 		(HeraBackgroundStepInstruction new stepInstruction: (HeraRunStepInstruction for: (vars at: #firstRule) background steps first)).
 		(HeraRunStepInstruction for: secondScenarioInFirstRule steps first) .
 		(HeraRunStepInstruction for: secondScenarioInFirstRule steps second) .
@@ -369,6 +439,7 @@ HeraRunnableScriptTestCase >> testInstructionsWithRules [
 		(HeraStartRuleInstruction for: (vars at: #secondRule)) .
 		(HeraStartScenarioInstruction for: scenarioInSecondRule) .
 		HeraBeforeScenarioHookInstruction new .
+		(HeraBackgroundStepInstruction new stepInstruction: (HeraRunStepInstruction for: feature background steps first)).
 		(HeraRunStepInstruction for: scenarioInSecondRule steps first) .
 		(HeraRunStepInstruction for: scenarioInSecondRule steps second) .
 		HeraAfterScenarioHookInstruction new .
@@ -500,4 +571,17 @@ HeraRunnableScriptTestCase >> testInstructionsWithTagFilterForOneScenarioInTwoFe
 	subject acceptanceTests: { acceptanceTest1 . acceptanceTest2 }.
 	subject filter: (HeraTagFilter for: '@tag_scenario_1B').
 	self assertInstructionsFor: scenarios second in: acceptanceTest1
+]
+
+{ #category : 'tests - filtering' }
+HeraRunnableScriptTestCase >> testInstructionsWithTagFilterForScenarioOutlineInRule [
+
+	| acceptanceTest |
+	acceptanceTest := HeraAcceptanceTestExamplesForTesting selector: #featureWithScenarioOutlineInRule.
+	#( '@tag_feature' '@tag_rule' ) do: [ :tag |
+		| script |
+		script := HeraRunnableScript forAll: { acceptanceTest }.
+		script filter: (HeraTagFilter for: tag).
+		script instructions.
+		self assert: script totalScenarioCount equals: 2 ]
 ]

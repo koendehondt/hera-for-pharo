@@ -269,6 +269,26 @@ HeraAcceptanceTestExamplesForTesting >> featureWithScenarioOutline [
 ]
 
 { #category : 'features' }
+HeraAcceptanceTestExamplesForTesting >> featureWithScenarioOutlineInRule [
+
+	<heraFeature: 'With scenario outline in rule'>
+
+	^ (self feature: 'With scenario outline in rule')
+		tags: { #tag_feature };
+		rules: {
+			(self rule: 'Fruit can be counted')
+				tags: { #tag_rule };
+				scenarios: {
+					(self scenarioOutline: 'Counting <fruit>')
+						given: 'I own <number> "<fruit>"';
+						when: 'I buy <additional> "<fruit>"';
+						examples: (self dataTable: {
+							{ 'fruit' . 'number' . 'additional' } .
+							{ 'apples' . '5' . '2' } .
+							{ 'oranges' . '8' . '1' } }) } }
+]
+
+{ #category : 'features' }
 HeraAcceptanceTestExamplesForTesting >> featureWithScenarioOutlineWithEmptyExamples [
 
 	<heraFeature: 'With scenario outline with empty examples'>

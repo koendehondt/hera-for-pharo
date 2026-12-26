@@ -26,6 +26,7 @@ HeraScenarioOutline >> asScenariosWithResolvedParameters [
 		resolvedSteps := self steps withIndexCollect: [ :step :index | step asStepWithResolvedParameters: parametersAndValuesForOneScenario ].
 		HeraScenario new
 			tags: (self tagsWithResolvedParameters: parametersAndValuesForOneScenario);
+			inheritedTags: self inheritedTags;
 			description: (self descriptionWithResolvedParameters: parametersAndValuesForOneScenario);
 			title: (self title heraParameterFormat: parametersAndValuesForOneScenario);
 			steps: resolvedSteps ]

@@ -706,12 +706,14 @@ Feature: With rules
 			Given I am an administrator
 
 		Scenario: Adding a user
+			Given an administrator user and a non-administrator user exist [Background]
 			Given I am an administrator [Background]
 			When I open the user management page
 			And I add a new user
 			Then the new user can sign in
 
 		Scenario: Removing a user
+			Given an administrator user and a non-administrator user exist [Background]
 			Given I am an administrator [Background]
 			When I open the user management page
 			And I remove a user
@@ -720,6 +722,7 @@ Feature: With rules
 	Rule: Non-administrators have no access to user management
 
 		Scenario: No access to user management
+			Given an administrator user and a non-administrator user exist [Background]
 			Given I am not an administrator
 			Then I cannot open the user management page
 
@@ -744,21 +747,24 @@ Total: 4 scenarios. Passed: 4. Failed: 0. Error: 0. Duration: 0 seconds.
 	makeBoldFrom: 575 to: 583;
 	makeColor: (Color fromHexString: 'CF222E') from: 575 to: 583;
 	makeColor: (Color fromHexString: 'CF222E') from: 602 to: 606;
-	makeColor: (Color fromHexString: 'CF222E') from: 646 to: 649;
-	makeColor: (Color fromHexString: 'CF222E') from: 686 to: 688;
-	makeColor: (Color fromHexString: 'CF222E') from: 710 to: 713;
-	makeBoldFrom: 743 to: 751;
-	makeColor: (Color fromHexString: 'CF222E') from: 743 to: 751;
-	makeColor: (Color fromHexString: 'CF222E') from: 772 to: 776;
-	makeColor: (Color fromHexString: 'CF222E') from: 816 to: 819;
-	makeColor: (Color fromHexString: 'CF222E') from: 856 to: 858;
-	makeColor: (Color fromHexString: 'CF222E') from: 879 to: 882;
-	makeBoldFrom: 926 to: 930;
-	makeColor: (Color fromHexString: 'CF222E') from: 926 to: 930;
-	makeBoldFrom: 988 to: 996;
-	makeColor: (Color fromHexString: 'CF222E') from: 988 to: 996;
-	makeColor: (Color fromHexString: 'CF222E') from: 1030 to: 1034;
-	makeColor: (Color fromHexString: 'CF222E') from: 1065 to: 1068;
+	makeColor: (Color fromHexString: 'CF222E') from: 681 to: 685;
+	makeColor: (Color fromHexString: 'CF222E') from: 725 to: 728;
+	makeColor: (Color fromHexString: 'CF222E') from: 765 to: 767;
+	makeColor: (Color fromHexString: 'CF222E') from: 789 to: 792;
+	makeBoldFrom: 822 to: 830;
+	makeColor: (Color fromHexString: 'CF222E') from: 822 to: 830;
+	makeColor: (Color fromHexString: 'CF222E') from: 851 to: 855;
+	makeColor: (Color fromHexString: 'CF222E') from: 930 to: 934;
+	makeColor: (Color fromHexString: 'CF222E') from: 974 to: 977;
+	makeColor: (Color fromHexString: 'CF222E') from: 1014 to: 1016;
+	makeColor: (Color fromHexString: 'CF222E') from: 1037 to: 1040;
+	makeBoldFrom: 1084 to: 1088;
+	makeColor: (Color fromHexString: 'CF222E') from: 1084 to: 1088;
+	makeBoldFrom: 1146 to: 1154;
+	makeColor: (Color fromHexString: 'CF222E') from: 1146 to: 1154;
+	makeColor: (Color fromHexString: 'CF222E') from: 1188 to: 1192;
+	makeColor: (Color fromHexString: 'CF222E') from: 1267 to: 1271;
+	makeColor: (Color fromHexString: 'CF222E') from: 1302 to: 1305;
 	yourself
 ]
 

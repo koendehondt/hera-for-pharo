@@ -83,3 +83,18 @@ HeraScenarioOutlineTestCase >> testPrintString [
 	subject title: 'Counting <fruit>'.
 	self assert: subject printString equals: 'Scenario Outline: Counting <fruit>'
 ]
+
+{ #category : 'tests' }
+HeraScenarioOutlineTestCase >> testResolvedScenariosKeepInheritedTags [
+
+	subject
+		title: 'Buying <fruit>';
+		inheritedTags: { #tag_feature . #tag_rule };
+		when: 'I buy <fruit>';
+		examples: (HeraDataTable new data: {
+			{ 'fruit' } .
+			{ 'apples' } }).
+	self
+		assert: subject asScenariosWithResolvedParameters first inheritedTags
+		equals: { #tag_feature . #tag_rule }
+]

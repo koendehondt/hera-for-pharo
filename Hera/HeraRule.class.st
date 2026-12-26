@@ -113,6 +113,12 @@ HeraRule >> scenarios: anArray [
 ]
 
 { #category : 'accessing' }
+HeraRule >> scenariosWithResolvedParameters [
+
+	^ self scenarios flatCollect: [ :scenario | scenario asScenariosWithResolvedParameters ]
+]
+
+{ #category : 'accessing' }
 HeraRule >> tags [
 
 	^ tags

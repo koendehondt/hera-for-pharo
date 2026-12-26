@@ -27,15 +27,17 @@ HeraRunnableScript >> acceptanceTests: acceptanceTestsCollection [
 ]
 
 { #category : 'building' }
-HeraRunnableScript >> addInstructionsForScenarios: scenarios of: aRuleOrFeature to: instructionCollection [
+HeraRunnableScript >> addInstructionsForScenarios: scenarios backgrounds: backgrounds to: instructionCollection [
+	"The steps of the backgrounds run before the steps of each scenario, in the given order. A background can be nil."
 
 	scenarios do: [ :eachScenario |
 		totalScenarioCount := totalScenarioCount + 1.
 		instructionCollection add: (HeraStartScenarioInstruction for: eachScenario).
 		instructionCollection add: HeraBeforeScenarioHookInstruction new.
-		aRuleOrFeature background ifNotNil: [ :background |
-			background steps do: [ :eachStep |
-				instructionCollection add: (self backgroundInstructionForStep: eachStep) ] ].
+		backgrounds do: [ :eachBackground |
+			eachBackground ifNotNil: [
+				eachBackground steps do: [ :eachStep |
+					instructionCollection add: (self backgroundInstructionForStep: eachStep) ] ] ].
 		eachScenario steps do: [ :eachStep |
 			instructionCollection add: (self instructionForStep: eachStep) ].
 		instructionCollection add: HeraAfterScenarioHookInstruction new.
@@ -58,22 +60,26 @@ HeraRunnableScript >> backgroundInstructionForStep: aStep [
 { #category : 'building' }
 HeraRunnableScript >> featureInstructionsFor: feature [
 
-	| featureInstructions filteredScenarios |
+	| featureInstructions |
 	featureInstructions := OrderedCollection new.
-	filteredScenarios := feature scenariosWithResolvedParameters select: [ :each | filter selects: each ].
-	filteredScenarios ifNotEmpty: [
-		feature background ifNotNil: [ :background |
-			featureInstructions add: (HeraBackgroundInstruction new background: background) ].
-		self addInstructionsForScenarios: filteredScenarios of: feature to: featureInstructions ].
+	self
+		addInstructionsForScenarios: (self filteredScenariosOf: feature)
+		backgrounds: { feature background }
+		to: featureInstructions.
 	feature rules do: [ :eachRule |
-		filteredScenarios := eachRule scenarios select: [ :each | filter selects: each ].
-		filteredScenarios ifNotEmpty: [
+		(self filteredScenariosOf: eachRule) ifNotEmpty: [ :filteredScenarios |
 			featureInstructions add: (HeraStartRuleInstruction for: eachRule).
 			eachRule background ifNotNil: [ :background |
 				featureInstructions add: (HeraBackgroundInstruction new background: background) ].
-			self addInstructionsForScenarios: filteredScenarios of: eachRule to: featureInstructions.
+			self
+				addInstructionsForScenarios: filteredScenarios
+				backgrounds: { feature background . eachRule background }
+				to: featureInstructions.
 			featureInstructions add: HeraEndRuleInstruction new ] ].
-		^ featureInstructions
+	featureInstructions ifNotEmpty: [
+		feature background ifNotNil: [ :background |
+			featureInstructions addFirst: (HeraBackgroundInstruction new background: background) ] ].
+	^ featureInstructions
 ]
 
 { #category : 'accessing' }
@@ -86,6 +92,12 @@ HeraRunnableScript >> filter [
 HeraRunnableScript >> filter: aFilter [
 
 	filter := aFilter
+]
+
+{ #category : 'private' }
+HeraRunnableScript >> filteredScenariosOf: aRuleOrFeature [
+
+	^ aRuleOrFeature scenariosWithResolvedParameters select: [ :each | filter selects: each ]
 ]
 
 { #category : 'testing' }
