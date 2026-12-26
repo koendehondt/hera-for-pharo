@@ -40,6 +40,13 @@ HeraLintIssue >> highlightColor [
 ]
 
 { #category : 'accessing' }
+HeraLintIssue >> iconColor [
+	"Answer nil to keep the original color of the icon."
+
+	^ nil
+]
+
+{ #category : 'accessing' }
 HeraLintIssue >> iconName [
 
 	self subclassResponsibility

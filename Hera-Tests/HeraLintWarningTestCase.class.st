@@ -19,6 +19,12 @@ HeraLintWarningTestCase >> testHighlightColor [
 ]
 
 { #category : 'tests' }
+HeraLintWarningTestCase >> testIconColor [
+
+	self assert: subject iconColor isNil
+]
+
+{ #category : 'tests' }
 HeraLintWarningTestCase >> testIconName [
 
 	self assert: subject iconName equals: #warning

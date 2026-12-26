@@ -41,3 +41,9 @@ HeraSyntaxLightTheme >> titleColor [
 
 	^ Color fromHexString: '0A3069'
 ]
+
+{ #category : 'accessing' }
+HeraSyntaxLightTheme >> undefinedStepBackgroundColor [
+
+	^ Color fromHexString: 'FFE4E9'
+]

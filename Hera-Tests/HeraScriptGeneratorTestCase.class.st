@@ -956,3 +956,17 @@ HeraScriptGeneratorTestCase >> testStringArgumentColorDefaultsToTitleColor [
 	{ HeraSyntaxLightTheme new . HeraSyntaxDarkTheme new } do: [ :theme |
 		self assert: theme stringArgumentColor equals: theme titleColor ]
 ]
+
+{ #category : 'tests' }
+HeraScriptGeneratorTestCase >> testUndefinedStepBackgroundColor [
+
+	self assert: HeraSyntaxLightTheme new undefinedStepBackgroundColor equals: (Color fromHexString: 'FFE4E9').
+	self assert: HeraSyntaxDarkTheme new undefinedStepBackgroundColor equals: (Color fromHexString: '4A2532')
+]
+
+{ #category : 'tests' }
+HeraScriptGeneratorTestCase >> testUndefinedStepIconColor [
+
+	self assert: HeraSyntaxLightTheme new undefinedStepIconColor isNil.
+	self assert: HeraSyntaxDarkTheme new undefinedStepIconColor equals: (Color fromHexString: 'FF7B72')
+]

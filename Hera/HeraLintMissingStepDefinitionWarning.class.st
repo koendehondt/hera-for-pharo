@@ -14,7 +14,13 @@ Class {
 { #category : 'accessing' }
 HeraLintMissingStepDefinitionWarning >> highlightColor [
 
-	^ Color pink
+	^ Hera settings syntaxTheme undefinedStepBackgroundColor
+]
+
+{ #category : 'accessing' }
+HeraLintMissingStepDefinitionWarning >> iconColor [
+
+	^ Hera settings syntaxTheme undefinedStepIconColor
 ]
 
 { #category : 'accessing' }

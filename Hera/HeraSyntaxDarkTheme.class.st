@@ -41,3 +41,15 @@ HeraSyntaxDarkTheme >> titleColor [
 
 	^ Color fromHexString: 'A5D6FF'
 ]
+
+{ #category : 'accessing' }
+HeraSyntaxDarkTheme >> undefinedStepBackgroundColor [
+
+	^ Color fromHexString: '4A2532'
+]
+
+{ #category : 'accessing' }
+HeraSyntaxDarkTheme >> undefinedStepIconColor [
+
+	^ Color fromHexString: 'FF7B72'
+]

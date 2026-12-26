@@ -81,6 +81,20 @@ HeraScriptEditorTestCase >> testColorsWhileTyping [
 ]
 
 { #category : 'tests' }
+HeraScriptEditorTestCase >> testIconForKeepsOriginalIcon [
+
+	| original originalBits tinted issue |
+	issue := HeraLintMissingStepDefinitionWarning new.
+	original := subject iconNamed: issue iconName.
+	originalBits := original bits copy.
+	tinted := subject iconFor: issue.
+	self assert: tinted extent equals: original extent.
+	self assert: original bits equals: originalBits.
+	Hera settings syntaxLightThemeDuring: [
+		self assert: (subject iconFor: issue) bits equals: originalBits ]
+]
+
+{ #category : 'tests' }
 HeraScriptEditorTestCase >> testInitialButtonEnablement [
 
 	subject setupAfterOpening.

@@ -54,3 +54,17 @@ HeraSyntaxTheme >> titleColor [
 
 	self subclassResponsibility
 ]
+
+{ #category : 'accessing' }
+HeraSyntaxTheme >> undefinedStepBackgroundColor [
+	"The background color of steps without step definition. The colors of the syntax theme must be readable on it."
+
+	self subclassResponsibility
+]
+
+{ #category : 'accessing' }
+HeraSyntaxTheme >> undefinedStepIconColor [
+	"The color of the icon in the margin of steps without step definition. Answer nil to keep the original color of the icon."
+
+	^ nil
+]

@@ -219,6 +219,17 @@ HeraScriptEditor >> highlight: aStepMethodItem [
 		script addTextSegmentDecoration: decorator ]
 ]
 
+{ #category : 'private' }
+HeraScriptEditor >> iconFor: aLintIssue [
+	"Tint a copy of the icon, because the original icon is shared with other Pharo tools."
+
+	| icon |
+	icon := self iconNamed: aLintIssue iconName.
+	^ aLintIssue iconColor
+		ifNil: [ icon ]
+		ifNotNil: [ :iconColor | icon collectColors: [ :each | iconColor alpha: each alpha ] ]
+]
+
 { #category : 'initialization' }
 HeraScriptEditor >> initializePresenters [
 
@@ -400,7 +411,7 @@ HeraScriptEditor >> showWarnings [
 		decorator underlineColor: (warning underlineColor ifNil: [ Color transparent ]).
 		decorator highlightColor: warning highlightColor.
 		decorator title: warning message.
-		decorator icon: (self iconNamed: warning iconName).
+		decorator icon: (self iconFor: warning).
 		decorator iconBlock: [ :seg| seg ].
 		decorator interval: (warning start to: warning end + 1).
 		script addTextSegmentDecoration: decorator ]
