@@ -33,6 +33,16 @@ HeraScriptEditorTestCase >> openOnSigningInFeature [
 ]
 
 { #category : 'helpers' }
+HeraScriptEditorTestCase >> pixelsOf: aForm [
+	"Use a copy, because unhibernating changes the form."
+
+	| copy |
+	copy := aForm deepCopy.
+	copy unhibernate.
+	^ copy bits
+]
+
+{ #category : 'helpers' }
 HeraScriptEditorTestCase >> selectionIntervalInTextArea [
 
 	^ self textArea selectionInterval
@@ -82,16 +92,18 @@ HeraScriptEditorTestCase >> testColorsWhileTyping [
 
 { #category : 'tests' }
 HeraScriptEditorTestCase >> testIconForKeepsOriginalIcon [
+	"Icons are hibernated when an image is saved, so they can be hibernated or not when this test runs. Compare pixels, not the stored bits."
 
-	| original originalBits tinted issue |
+	| original originalPixels tinted issue |
 	issue := HeraLintMissingStepDefinitionWarning new.
 	original := subject iconNamed: issue iconName.
-	originalBits := original bits copy.
+	original hibernate.
+	originalPixels := self pixelsOf: original.
 	tinted := subject iconFor: issue.
 	self assert: tinted extent equals: original extent.
-	self assert: original bits equals: originalBits.
+	self assert: (self pixelsOf: original) equals: originalPixels.
 	Hera settings syntaxLightThemeDuring: [
-		self assert: (subject iconFor: issue) bits equals: originalBits ]
+		self assert: (subject iconFor: issue) identicalTo: original ]
 ]
 
 { #category : 'tests' }
