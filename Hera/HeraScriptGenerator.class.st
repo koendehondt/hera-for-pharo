@@ -12,6 +12,14 @@ Class {
 }
 
 { #category : 'private' }
+HeraScriptGenerator class >> stringArgumentRangesIn: aString [
+	"Answer the ranges of the double-quoted and single-quoted string arguments, including their quotes. A quote without a matching closing quote does not delimit an argument.
+	 A single quote next to a word character on its outer side is an apostrophe, like in don't, and does not delimit an argument."
+
+	^ '"[^"]*"|\B''[^'']*''\B' asRegex matchingRangesIn: aString
+]
+
+{ #category : 'private' }
 HeraScriptGenerator >> decreaseIndentation [
 
 	indentation := indentation - 1
@@ -131,12 +139,11 @@ HeraScriptGenerator >> nextPutKeyword: aString [
 
 { #category : 'streaming' }
 HeraScriptGenerator >> nextPutStepDescription: aString [
-	"Color the double-quoted and single-quoted string arguments, including their quotes. A quote without a matching closing quote is not colored.
-	 A single quote next to a word character on its outer side is an apostrophe, like in don't, and does not delimit an argument."
+	"Color the string arguments, including their quotes."
 
 	| position |
 	position := 1.
-	('"[^"]*"|\B''[^'']*''\B' asRegex matchingRangesIn: aString) do: [ :range |
+	(self class stringArgumentRangesIn: aString) do: [ :range |
 		stream nextPutAll: (aString copyFrom: position to: range first - 1).
 		self nextPutStringArgument: (aString copyFrom: range first to: range last).
 		position := range last + 1 ].

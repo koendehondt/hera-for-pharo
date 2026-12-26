@@ -365,7 +365,8 @@ HeraScriptEditor >> setupAfterOpening [
 	script withAdapterDo: [ :textAdapter |
 		textAdapter widget
 			withTextSegmentIcons;
-			withLineNumbers ].
+			withLineNumbers.
+		textAdapter widget textArea editingMode: HeraEditingMode new ].
 	self modelChanged
 ]
 

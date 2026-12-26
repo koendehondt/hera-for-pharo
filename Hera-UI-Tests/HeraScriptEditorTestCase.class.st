@@ -6,6 +6,16 @@ Class {
 	#tag : 'Feature Browser'
 }
 
+{ #category : 'helpers' }
+HeraScriptEditorTestCase >> colorInTextAreaAt: anIndex [
+	"Answer nil when the character has no color."
+
+	^ (self textArea text attributesAt: anIndex)
+		detect: [ :each | each isKindOf: TextColor ]
+		ifFound: [ :each | each color ]
+		ifNone: [ nil ]
+]
+
 { #category : 'running' }
 HeraScriptEditorTestCase >> describedClass [
 
@@ -25,7 +35,7 @@ HeraScriptEditorTestCase >> openOnSigningInFeature [
 { #category : 'helpers' }
 HeraScriptEditorTestCase >> selectionIntervalInTextArea [
 
-	^ (subject heraPresenterAt: 'Script' ifAbsent: [ nil ]) adapter widget textArea selectionInterval
+	^ self textArea selectionInterval
 ]
 
 { #category : 'tests' }
@@ -54,6 +64,20 @@ HeraScriptEditorTestCase >> testButtonEnablementForModel [
 	subject model: featureMethodItem.
 	self deny: subject isSaveButtonEnabled.
 	self deny: subject isCancelButtonEnabled
+]
+
+{ #category : 'tests' }
+HeraScriptEditorTestCase >> testColorsWhileTyping [
+
+	| originalScript position |
+	self openOnSigningInFeature.
+	originalScript := subject text asString.
+	position := originalScript indexOfSubCollection: 'When I enter my'.
+	self assert: (self colorInTextAreaAt: position) equals: Hera settings syntaxTheme stepKeywordColor.
+	self textArea replaceFrom: position to: position with: '# ' asText.
+	self assert: self textArea text asString equals: (originalScript copyReplaceAll: 'When I enter my' with: '# When I enter my').
+	self assert: (self colorInTextAreaAt: position + 2) equals: Hera settings syntaxTheme commentColor.
+	self assert: subject isSaveButtonEnabled
 ]
 
 { #category : 'tests' }
@@ -168,4 +192,12 @@ HeraScriptEditorTestCase >> testToggleLineCommentWithoutModel [
 	subject setupAfterOpening.
 	subject toggleLineComment.
 	self assert: subject text isEmpty
+]
+
+{ #category : 'helpers' }
+HeraScriptEditorTestCase >> textArea [
+
+	| scriptPresenter |
+	scriptPresenter := subject heraPresenterAt: 'Script' ifAbsent: [ self fail: 'The Script presenter is not found' ].
+	^ scriptPresenter adapter widget textArea
 ]
