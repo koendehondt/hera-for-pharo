@@ -830,6 +830,13 @@ HeraScriptGeneratorTestCase >> testGeneratedScriptWithTags [
 ]
 
 { #category : 'tests' }
+HeraScriptGeneratorTestCase >> testReferencedStepBackgroundColor [
+
+	self assert: HeraSyntaxLightTheme new referencedStepBackgroundColor equals: Color yellow.
+	self assert: HeraSyntaxDarkTheme new referencedStepBackgroundColor equals: (Color fromHexString: '443700')
+]
+
+{ #category : 'tests' }
 HeraScriptGeneratorTestCase >> testStepDescriptionWithApostropheAndSingleQuotedStringArgument [
 
 	| expected |

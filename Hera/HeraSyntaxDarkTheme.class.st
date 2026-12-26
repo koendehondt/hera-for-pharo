@@ -19,6 +19,12 @@ HeraSyntaxDarkTheme >> keywordColor [
 ]
 
 { #category : 'accessing' }
+HeraSyntaxDarkTheme >> referencedStepBackgroundColor [
+
+	^ Color fromHexString: '443700'
+]
+
+{ #category : 'accessing' }
 HeraSyntaxDarkTheme >> stepKeywordColor [
 
 	^ Color fromHexString: 'FF7B72'

@@ -264,6 +264,25 @@ HeraAcceptanceTest >> initializeStepDefinitions [
 						self registerExecutableStep: executableStep forStepMethod: eachStepMethod ] ].
 ]
 
+{ #category : 'testing' }
+HeraAcceptanceTest >> isStep: aStepAstNode in: aScenarioOutlineAstNode definedBy: aStepMethod [
+	"A step in a scenario outline can have parameters. It is defined by the step method if that holds for at least one of the examples."
+
+	^ (self resolvedDescriptionsOf: aStepAstNode in: aScenarioOutlineAstNode) anySatisfy: [ :each |
+		self isStepDescription: each definedBy: aStepMethod ]
+]
+
+{ #category : 'testing' }
+HeraAcceptanceTest >> isStepDescription: aString definedBy: aStepMethod [
+	"An exact step definition has priority over the ones with a pattern, like when running a step."
+
+	exactStepDefinitions at: (HeraExactStepDefinition for: aString) ifPresent: [ :executableStep |
+		^ executableStep isDefinedBy: aStepMethod ].
+	patternStepDefinitions keysAndValuesDo: [ :stepDefinition :executableStep |
+		((executableStep isDefinedBy: aStepMethod) and: [ stepDefinition matches: aString ]) ifTrue: [ ^ true ] ].
+	^ false
+]
+
 { #category : 'accessing' }
 HeraAcceptanceTest >> methodFor: aStepAstNode in: aScenarioOutlineAstNode [
 
@@ -341,6 +360,18 @@ HeraAcceptanceTest >> registerHelper: aHelper [
 HeraAcceptanceTest >> registerHelpers [
 	"By default, there are no helpers.
 	 Override and send #registerHelper:."
+]
+
+{ #category : 'private' }
+HeraAcceptanceTest >> resolvedDescriptionsOf: aStepAstNode in: aScenarioOutlineAstNode [
+	"The scenario outline is nil when the step is not part of one."
+
+	| description examples |
+	description := aStepAstNode description.
+	examples := aScenarioOutlineAstNode ifNotNil: [ aScenarioOutlineAstNode examples ].
+	(examples isNil or: [ examples examplesDataTable dataTable isEmpty ]) ifTrue: [ ^ { description } ].
+	^ examples examplesDataTable dataTable asDictionaries collect: [ :parametersAndValues |
+		description heraParameterFormat: parametersAndValues ]
 ]
 
 { #category : 'dsl' }

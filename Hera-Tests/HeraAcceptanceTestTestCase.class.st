@@ -150,6 +150,22 @@ HeraAcceptanceTestTestCase >> testIsHeraExample [
 ]
 
 { #category : 'tests' }
+HeraAcceptanceTestTestCase >> testIsStepDescriptionDefinedBy [
+	"An exact step definition has priority over a step definition with a pattern, like when running the step."
+
+	| class acceptanceTest |
+	class := HeraAcceptanceTest newAnonymousSubclass.
+	class
+		compile: 'stepIPressEnter <heraStepDefinition: #(#When ''I press enter'')>';
+		compile: 'stepIPress: aKey <heraStepDefinition: #(#When #match ''I press {}'')>'.
+	acceptanceTest := class new.
+	self assert: (acceptanceTest isStepDescription: 'I press enter' definedBy: class >> #stepIPressEnter).
+	self deny: (acceptanceTest isStepDescription: 'I press enter' definedBy: class >> #stepIPress:).
+	self assert: (acceptanceTest isStepDescription: 'I press escape' definedBy: class >> #stepIPress:).
+	self deny: (acceptanceTest isStepDescription: 'I release enter' definedBy: class >> #stepIPress:)
+]
+
+{ #category : 'tests' }
 HeraAcceptanceTestTestCase >> testNameInBrowser [
 
 	self assert: self describedClass nameInBrowser equals: 'HeraAcceptanceTest'

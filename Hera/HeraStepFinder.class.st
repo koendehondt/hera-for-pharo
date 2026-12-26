@@ -12,26 +12,40 @@ Class {
 }
 
 { #category : 'finding/searching' }
-HeraStepFinder >> collectReferencesTo: aStepDescription [
+HeraStepFinder >> collectReferencesTo: aStepMethod [
 
 	| bag |
 	bag := Bag new.
 	self scope acceptanceTestClasses do: [ :eachClass |
-		eachClass features do: [ :eachAcceptanceTest |
-			(eachAcceptanceTest methodForStepDescription: aStepDescription) ifNotNil: [ :stepMethod |
-				eachAcceptanceTest feature allSteps do: [ :eachStep |
-					((stepMethod pragmaAt: #heraStepDefinition:) argumentAt: 1) last = eachStep description ifTrue: [ | foundStepMethodItem |
-						foundStepMethodItem := HeraFeatureMethodItem new
-							acceptanceTestClass: eachClass;
-							featureMethodSelector: eachAcceptanceTest featureSelector.
-						bag add: foundStepMethodItem ] ] ] ] ].
+		eachClass features do: [ :eachAcceptanceTest | | count |
+			count := self countReferencesTo: aStepMethod in: eachAcceptanceTest.
+			count > 0 ifTrue: [
+				bag
+					add: (HeraFeatureMethodItem new
+						acceptanceTestClass: eachClass;
+						featureMethodSelector: eachAcceptanceTest featureSelector)
+					withOccurrences: count ] ] ].
 	^ bag
+]
+
+{ #category : 'finding/searching' }
+HeraStepFinder >> countReferencesTo: aStepMethod in: anAcceptanceTest [
+
+	| featureAstNode |
+	featureAstNode := HeraParser new
+		initializeParserWith: anAcceptanceTest feature script;
+		parseFeature.
+	featureAstNode ifNil: [ ^ 0 ].
+	^ (HeraStepReferenceCollector new
+		acceptanceTest: anAcceptanceTest;
+		stepMethod: aStepMethod;
+		stepNodesIn: featureAstNode) size
 ]
 
 { #category : 'finding/searching' }
 HeraStepFinder >> findReferences [
 
-	references := self collectReferencesTo: stepMethodItem stepDescription
+	references := self collectReferencesTo: stepMethodItem stepMethod
 ]
 
 { #category : 'testing' }

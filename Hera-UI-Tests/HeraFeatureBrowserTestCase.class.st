@@ -20,6 +20,19 @@ HeraFeatureBrowserTestCase >> tearDown [
 ]
 
 { #category : 'tests' }
+HeraFeatureBrowserTestCase >> testBrowseReferencesOfStepWithoutDefinition [
+
+	| application |
+	application := HeraApplicationForTesting new.
+	subject := HeraFeatureBrowser newApplication: application.
+	subject scope: (HeraScope new addClass: HeraAcceptanceTestExamplesForTesting).
+	subject open.
+	subject selectFeature: 'With scenario outline' in: 'Examples for testing'.
+	subject browseReferences: (HeraWhenAstNode new description: 'nobody defined this step') in: nil.
+	self assert: application informedMessages asArray equals: #( 'This step has no definition.' )
+]
+
+{ #category : 'tests' }
 HeraFeatureBrowserTestCase >> testInitialButtonEnablement [
 
 	subject open.

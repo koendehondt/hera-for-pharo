@@ -23,6 +23,16 @@ HeraExecutableStep >> arguments: anArray [
 	arguments := anArray
 ]
 
+{ #category : 'testing' }
+HeraExecutableStep >> isDefinedBy: aStepMethod [
+	"Compare the classes and the selectors, because the methods differ when the step method comes from a trait or has been recompiled."
+
+	| ownOrigin otherOrigin |
+	ownOrigin := stepMethod originMethod.
+	otherOrigin := aStepMethod originMethod.
+	^ ownOrigin methodClass = otherOrigin methodClass and: [ ownOrigin selector = otherOrigin selector ]
+]
+
 { #category : 'running' }
 HeraExecutableStep >> run [
 

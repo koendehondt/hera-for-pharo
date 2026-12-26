@@ -112,17 +112,18 @@ HeraScriptEditor >> browseFeatureMethod [
 { #category : 'actions' }
 HeraScriptEditor >> browseReferences [
 
-	| caretPosition astNode |
+	| caretPosition searcher astNode |
 	self hasChanged ifTrue: [
 		self inform: 'Please save the script first.'.
 		^ self ].
 	caretPosition := script selectionInterval first.
-	astNode := HeraTextBasedAstSearcher new
+	searcher := HeraTextBasedAstSearcher new.
+	astNode := searcher
 		textPosition: caretPosition;
 		beForSearchingStep;
 		visit: ast.
 	(astNode isNil or: [ astNode isStepNode not ]) ifTrue: [ ^ self ].
-	browseReferencesBlock value: astNode
+	browseReferencesBlock value: astNode value: searcher lastScenarioOutlineAstNode
 ]
 
 { #category : 'private' }
@@ -205,15 +206,11 @@ HeraScriptEditor >> heraPresenterAt: aPresenterName ifAbsent: absentBlock [
 
 { #category : 'api' }
 HeraScriptEditor >> highlight: aStepMethodItem [
- 
-	| ranges scriptString |
+
 	script removeAllTextSegmentDecorations.
-	scriptString := script text string.
-	ranges := (scriptString allRangesOfSubstring: aStepMethodItem fullStepDescription) asOrderedCollection.
-	ranges addAll: (scriptString allRangesOfSubstring: aStepMethodItem fullAndStepDescription).
-	ranges do: [ :range | | decorator |
+	(self rangesOfStepsDefinedBy: aStepMethodItem stepMethod) do: [ :range | | decorator |
 		decorator := SpTextPresenterDecorator new
-			highlightColor: Color yellow;
+			highlightColor: Hera settings syntaxTheme referencedStepBackgroundColor;
 			underlineColor: Color transparent;
 			interval: (range first to: range last + 1).
 		script addTextSegmentDecoration: decorator ]
@@ -332,6 +329,21 @@ HeraScriptEditor >> modelChanged [
 HeraScriptEditor >> parser [
 
 	^ parser ifNil: [ parser := HeraParser new ]
+]
+
+{ #category : 'private' }
+HeraScriptEditor >> rangesOfStepsDefinedBy: aStepMethod [
+	"Answer the ranges of the steps, without their data tables, data trees, and doc strings."
+
+	| scriptString |
+	(self model isNil or: [ ast isNil ]) ifTrue: [ ^ #() ].
+	scriptString := script text asString.
+	^ (HeraStepReferenceCollector new
+		acceptanceTest: self acceptanceTest;
+		stepMethod: aStepMethod;
+		stepNodesIn: ast) collect: [ :stepNode | | endOfLine |
+			endOfLine := scriptString indexOf: Character cr startingAt: stepNode start ifAbsent: [ scriptString size + 1 ].
+			stepNode start to: endOfLine - 1 ]
 ]
 
 { #category : 'actions' }

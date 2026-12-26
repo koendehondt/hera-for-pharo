@@ -104,15 +104,17 @@ HeraFeatureBrowser >> allowedMethodSelectorCharacter: aCharacter [
 ]
 
 { #category : 'private' }
-HeraFeatureBrowser >> browseReferences: aStepAstNode [
+HeraFeatureBrowser >> browseReferences: aStepAstNode in: aScenarioOutlineAstNode [
 
-	| stepMethodItem |
+	| stepMethod |
 	aStepAstNode description = 'I pause' ifTrue: [
 		self inform: 'This step is implemented by Hera. References cannot be browsed.'.
 		^ self ].
-	self flag: 'It is impossible to find references of a step with parameters.'.
-	stepMethodItem := HeraStepMethodItem new stepMethod: (self methodFor: aStepAstNode in: nil).
-	Hera browseReferencesTo: stepMethodItem inScope: scope
+	stepMethod := self methodFor: aStepAstNode in: aScenarioOutlineAstNode.
+	stepMethod ifNil: [
+		self inform: 'This step has no definition.'.
+		^ self ].
+	Hera browseReferencesTo: (HeraStepMethodItem new stepMethod: stepMethod) inScope: scope
 ]
 
 { #category : 'initialization' }
@@ -127,7 +129,7 @@ HeraFeatureBrowser >> connectPresenters [
 		whenRunScenarioDo: [ :scenarioAstNode | self runScenario: scenarioAstNode ];
 		whenStepScenarioDo: [ :scenarioAstNode | self stepScenario: scenarioAstNode ];
 		whenDebugScenarioDo: [ :scenarioAstNode | self debugScenario: scenarioAstNode ];
-		whenBrowseReferencesDo: [ :stepAstNode | self browseReferences: stepAstNode ]
+		whenBrowseReferencesDo: [ :stepAstNode :scenarioOutlineAstNode | self browseReferences: stepAstNode in: scenarioOutlineAstNode ]
 ]
 
 { #category : 'test api' }

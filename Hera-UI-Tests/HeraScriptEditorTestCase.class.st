@@ -23,6 +23,20 @@ HeraScriptEditorTestCase >> describedClass [
 ]
 
 { #category : 'helpers' }
+HeraScriptEditorTestCase >> highlightedTextFor: aStepMethod in: aFeatureSelector [
+
+	| scriptString |
+	subject model: (HeraFeatureMethodItem new
+		acceptanceTestClass: HeraAcceptanceTestExamplesForTesting;
+		featureMethodSelector: aFeatureSelector).
+	subject build.
+	subject setupAfterOpening.
+	scriptString := subject text asString.
+	^ (subject rangesOfStepsDefinedBy: aStepMethod) collect: [ :range |
+		scriptString copyFrom: range first to: range last ] as: Array
+]
+
+{ #category : 'helpers' }
 HeraScriptEditorTestCase >> openOnSigningInFeature [
 
 	subject model: (HeraFeatureMethodItem new
@@ -88,6 +102,25 @@ HeraScriptEditorTestCase >> testColorsWhileTyping [
 	self assert: self textArea text asString equals: (originalScript copyReplaceAll: 'When I enter my' with: '# When I enter my').
 	self assert: (self colorInTextAreaAt: position + 2) equals: Hera settings syntaxTheme commentColor.
 	self assert: subject isSaveButtonEnabled
+]
+
+{ #category : 'tests' }
+HeraScriptEditorTestCase >> testHighlightedStepsInScenarioOutline [
+
+	self
+		assert: (self highlightedTextFor: HeraAcceptanceTestExamplesForTesting >> #stepIBuy:fruit: in: #featureWithScenarioOutline)
+		equals: { 'When I buy <additional> "<fruit>"' }
+]
+
+{ #category : 'tests' }
+HeraScriptEditorTestCase >> testHighlightedStepsWithArgument [
+	"The argument of the step is not highlighted."
+
+	| stepMethod |
+	stepMethod := HeraAcceptanceTestExamplesForTesting new methodForStepDescription: 'I receive a ticket:'.
+	self
+		assert: (self highlightedTextFor: stepMethod in: #featureWithScenarioOutline)
+		equals: { 'And I receive a ticket:' }
 ]
 
 { #category : 'tests' }

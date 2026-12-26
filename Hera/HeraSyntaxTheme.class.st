@@ -25,6 +25,13 @@ HeraSyntaxTheme >> keywordColor [
 ]
 
 { #category : 'accessing' }
+HeraSyntaxTheme >> referencedStepBackgroundColor [
+	"The background color of the steps in the step references browser. The colors of the syntax theme must be readable on it."
+
+	self subclassResponsibility
+]
+
+{ #category : 'accessing' }
 HeraSyntaxTheme >> stepKeywordColor [
 
 	self subclassResponsibility
