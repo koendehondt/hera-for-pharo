@@ -214,6 +214,19 @@ HeraAcceptanceTestTestCase >> testStepDebug [
 ]
 
 { #category : 'tests' }
+HeraAcceptanceTestTestCase >> testStepDefinitionsWithSamePatternInOneClassAreAmbiguous [
+
+	| class |
+	class := HeraAcceptanceTest newAnonymousSubclass.
+	class
+		compile: 'stepIPress: aKey <heraStepDefinition: #(#When #match ''I press {}'')>';
+		compile: 'stepIPressKey: aKey <heraStepDefinition: #(#When #match ''I press {}'')>'.
+	self
+		assert: (class new stepMethodsForStepDescription: 'I press enter')
+		equals: { class >> #stepIPress: . class >> #stepIPressKey: }
+]
+
+{ #category : 'tests' }
 HeraAcceptanceTestTestCase >> testStepMethods [
 
 	| stepMethodSelectors |
@@ -232,4 +245,24 @@ HeraAcceptanceTestTestCase >> testStoringAndRetrievingState [
 	self assert: (subject stateAt: #something ifAbsent: [ #notFound ]) equals: #notFound.
 	subject stateAt: #something put: 'value'.
 	self assert: (subject stateAt: #something) equals: 'value'
+]
+
+{ #category : 'tests' }
+HeraAcceptanceTestTestCase >> testSubclassOverridesStepDefinitionWithPattern [
+	"Create several instances, because the order of the step definitions differs between instances."
+
+	#( '#match ''I press {}''' '#regex ''I press (.*)''' ) do: [ :each |
+		| source superclass subclass |
+		source := 'stepIPress: aKey <heraStepDefinition: #(#When ' , each , ')>'.
+		superclass := HeraAcceptanceTest newAnonymousSubclass.
+		superclass compile: source.
+		subclass := superclass newAnonymousSubclass.
+		subclass compile: source.
+		20 timesRepeat: [
+			self
+				assert: (subclass new stepMethodsForStepDescription: 'I press enter')
+				equals: { subclass >> #stepIPress: } ].
+		self
+			assert: (superclass new stepMethodsForStepDescription: 'I press enter')
+			equals: { superclass >> #stepIPress: } ]
 ]

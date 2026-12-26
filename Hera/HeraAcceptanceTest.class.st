@@ -338,6 +338,21 @@ HeraAcceptanceTest >> regexStringForMatchStepDefinition: stepDefinition [
 ]
 
 { #category : 'private' }
+HeraAcceptanceTest >> registerExecutableStep: anExecutableStep forPatternStepDefinition: aStepDefinition [
+	"A step definition overrides the ones with the same pattern in superclasses. The superclasses are registered first.
+	Step definitions with the same pattern in one class are all kept, because they are ambiguous."
+
+	| stepClass overriddenStepDefinitions |
+	stepClass := anExecutableStep stepMethod methodClass.
+	overriddenStepDefinitions := patternStepDefinitions keys select: [ :each |
+		each class = aStepDefinition class and: [
+			each pattern = aStepDefinition pattern and: [
+				stepClass inheritsFrom: (patternStepDefinitions at: each) stepMethod methodClass ] ] ].
+	overriddenStepDefinitions do: [ :each | patternStepDefinitions removeKey: each ].
+	patternStepDefinitions at: aStepDefinition put: anExecutableStep
+]
+
+{ #category : 'private' }
 HeraAcceptanceTest >> registerExecutableStep: anExecutableStep forStepMethod: aCompiledMethod [
 
 	| arguments stepDescription stepDefinition |
@@ -351,10 +366,10 @@ HeraAcceptanceTest >> registerExecutableStep: anExecutableStep forStepMethod: aC
 		stepDefinition := HeraMatchStepDefinition for: stepDescription.
 		self prefersDoubleQuotedStringArgumentsInStepDefinitions
 			ifFalse: [ stepDefinition preferSingleQuotedStringArguments].
-		patternStepDefinitions at: stepDefinition put: anExecutableStep.
+		self registerExecutableStep: anExecutableStep forPatternStepDefinition: stepDefinition.
 		^ self ].
 	arguments second = #regex ifTrue: [
-		patternStepDefinitions at: (HeraRegexStepDefinition for: stepDescription) put: anExecutableStep.
+		self registerExecutableStep: anExecutableStep forPatternStepDefinition: (HeraRegexStepDefinition for: stepDescription).
 		^ self ].
 	Error signal: 'Unexpected step definition'
 ]
