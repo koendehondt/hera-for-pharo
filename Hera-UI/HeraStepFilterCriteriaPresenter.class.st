@@ -7,7 +7,8 @@ Class {
 		'includeThenStepsCheckBox',
 		'onlyDeprecatedStepsCheckBox',
 		'queryField',
-		'onlyEmptyStepsCheckBox'
+		'onlyEmptyStepsCheckBox',
+		'onlyUnusedStepsCheckBox'
 	],
 	#category : 'Hera-UI-Step Browser',
 	#package : 'Hera-UI',
@@ -23,6 +24,7 @@ HeraStepFilterCriteriaPresenter >> connectPresenters [
 	queryField whenTextChangedDo: [ :text | self stepFilterCriteria query: text ].
 	onlyDeprecatedStepsCheckBox whenChangedDo: [ :state | self stepFilterCriteria onlyDeprecatedSteps: state ].
 	onlyEmptyStepsCheckBox whenChangedDo: [ :state | self stepFilterCriteria onlyEmptySteps: state ].
+	onlyUnusedStepsCheckBox whenChangedDo: [ :state | self stepFilterCriteria onlyUnusedSteps: state ].
 ]
 
 { #category : 'layout' }
@@ -46,6 +48,7 @@ HeraStepFilterCriteriaPresenter >> defaultLayout [
 		vAlignCenter;
 		add: onlyDeprecatedStepsCheckBox expand: false;
 		add: onlyEmptyStepsCheckBox expand: false;
+		add: onlyUnusedStepsCheckBox expand: false;
 		yourself.	
 	^ SpBoxLayout newLeftToRight
 		vAlignCenter;
@@ -77,8 +80,13 @@ HeraStepFilterCriteriaPresenter >> initializePresenters [
 		label: 'Deprecated';
 		yourself.
 	onlyEmptyStepsCheckBox := self newCheckBox
-		addStyle: 'stepFilterCheckBox';
+		addStyle: 'shortStepFilterCheckBox';
 		label: 'Empty';
+		yourself.
+	onlyUnusedStepsCheckBox := self newCheckBox
+		addStyle: 'shortStepFilterCheckBox';
+		label: 'Unused';
+		help: 'Show only the steps that are not used by the features in the scope of this browser';
 		yourself
 ]
 
@@ -91,7 +99,8 @@ HeraStepFilterCriteriaPresenter >> modelChanged [
 	includeWhenStepsCheckBox state: criteria includeWhenSteps.
 	includeThenStepsCheckBox state: criteria includeThenSteps.
 	queryField text: criteria query.
-	onlyDeprecatedStepsCheckBox state: criteria onlyDeprecatedSteps
+	onlyDeprecatedStepsCheckBox state: criteria onlyDeprecatedSteps.
+	onlyUnusedStepsCheckBox state: criteria onlyUnusedSteps
 ]
 
 { #category : 'initialization' }

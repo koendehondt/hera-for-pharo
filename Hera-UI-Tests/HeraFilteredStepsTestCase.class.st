@@ -74,3 +74,32 @@ HeraFilteredStepsTestCase >> testFilteredStepsAreSortedCaseInsensitively [
 			'When I uncheck "Substring"' .
 			'When I uncheck the {string} checkbox' } asOrderedCollection
 ]
+
+{ #category : 'tests' }
+HeraFilteredStepsTestCase >> testOnlyUnusedSteps [
+	"The used steps are determined when the filter is turned on, not each time the steps are filtered."
+
+	| class criteria sleepSelectors |
+	class := HeraAcceptanceTest newAnonymousSubclass.
+	class compile: 'stepISleep <heraStepDefinition: #(#When ''I sleep'')>'.
+	criteria := HeraStepFilterCriteria new.
+	criteria query: 'I sleep'.
+	subject
+		scope: (HeraScope new addClass: class; yourself);
+		stepFilterCriteria: criteria;
+		filterSteps.
+	sleepSelectors := [ (subject filteredSteps collect: [ :each | each stepSelector ]) asArray ].
+	self assert: sleepSelectors value equals: #( #stepISleep ).
+	criteria onlyUnusedSteps: true.
+	self assert: sleepSelectors value equals: #( #stepISleep ).
+
+	class compile: 'featureSleeping
+		<heraFeature: ''Sleeping''>
+		^ (self feature: ''Sleeping'') scenarios: { (self scenario: ''At night'') when: ''I sleep'' }'.
+	criteria query: 'sleep'.
+	self assert: sleepSelectors value equals: #( #stepISleep ).
+	criteria onlyUnusedSteps: false.
+	self assert: sleepSelectors value equals: #( #stepISleep ).
+	criteria onlyUnusedSteps: true.
+	self assert: sleepSelectors value equals: #()
+]

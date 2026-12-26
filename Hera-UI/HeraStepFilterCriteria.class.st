@@ -7,7 +7,8 @@ Class {
 		'includeThenSteps',
 		'query',
 		'onlyDeprecatedSteps',
-		'onlyEmptySteps'
+		'onlyEmptySteps',
+		'onlyUnusedSteps'
 	],
 	#category : 'Hera-UI-Step Browser',
 	#package : 'Hera-UI',
@@ -60,7 +61,8 @@ HeraStepFilterCriteria >> initialize [
 	includeGivenSteps := includeWhenSteps := includeThenSteps := true.
 	query := ''.
 	onlyDeprecatedSteps := false.
-	onlyEmptySteps := false
+	onlyEmptySteps := false.
+	onlyUnusedSteps := false
 ]
 
 { #category : 'accessing' }
@@ -87,6 +89,21 @@ HeraStepFilterCriteria >> onlyEmptySteps: aBoolean [
 
 	onlyEmptySteps := aBoolean.
 	self changed: #onlyEmptySteps
+]
+
+{ #category : 'accessing' }
+HeraStepFilterCriteria >> onlyUnusedSteps [
+	"Whether a step is used depends on the features in the scope.
+	Therefore this criterion is applied by HeraFilteredSteps, not by #satisfiedBy:."
+
+	^ onlyUnusedSteps
+]
+
+{ #category : 'accessing' }
+HeraStepFilterCriteria >> onlyUnusedSteps: aBoolean [
+
+	onlyUnusedSteps := aBoolean.
+	self changed: #onlyUnusedSteps
 ]
 
 { #category : 'accessing' }

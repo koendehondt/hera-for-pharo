@@ -5,7 +5,8 @@ Class {
 		'table',
 		'editor',
 		'scope',
-		'stepFilterCriteria'
+		'stepFilterCriteria',
+		'usedStepFinder'
 	],
 	#category : 'Hera-UI-Step Browser',
 	#package : 'Hera-UI',
@@ -110,7 +111,8 @@ HeraFilteredSteps >> installContextMenu [
 { #category : 'accessing' }
 HeraFilteredSteps >> scope: aScope [
 
-	scope := aScope
+	scope := aScope.
+	usedStepFinder := nil
 ]
 
 { #category : 'test api' }
@@ -156,11 +158,25 @@ HeraFilteredSteps >> stepMethodItems [
 { #category : 'private' }
 HeraFilteredSteps >> stepMethods [
 
-	^ scope allStepMethods
+	stepFilterCriteria onlyUnusedSteps ifFalse: [ ^ scope allStepMethods ].
+	^ scope allStepMethods reject: [ :each | self usedStepFinder isUsed: each ]
 ]
 
 { #category : 'updating' }
 HeraFilteredSteps >> update: anAspect [
+	"Turning the filter on finds the used steps again, because features may have changed."
 
+	anAspect = #onlyUnusedSteps ifTrue: [ usedStepFinder := nil ].
 	self filterSteps
+]
+
+{ #category : 'private' }
+HeraFilteredSteps >> usedStepFinder [
+	"Finding the used steps parses all features in the scope. Do it once, not each time the steps are filtered."
+
+	^ usedStepFinder ifNil: [
+		usedStepFinder := HeraUsedStepFinder new
+			scope: scope;
+			findUsedSteps;
+			yourself ]
 ]

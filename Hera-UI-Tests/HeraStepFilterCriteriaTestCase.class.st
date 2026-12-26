@@ -39,6 +39,15 @@ HeraStepFilterCriteriaTestCase >> tearDown [
 ]
 
 { #category : 'tests' }
+HeraStepFilterCriteriaTestCase >> testChangeNotificationOfOnlyUnusedSteps [
+
+	self deny: subject onlyUnusedSteps.
+	subject onlyUnusedSteps: true.
+	self assert: subject onlyUnusedSteps.
+	self assert: changedAspect equals: #onlyUnusedSteps
+]
+
+{ #category : 'tests' }
 HeraStepFilterCriteriaTestCase >> testChangeNotifications [
 
 	subject includeGivenSteps: true.

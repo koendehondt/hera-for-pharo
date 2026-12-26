@@ -25,6 +25,7 @@ HeraApplication >> defaulStylesheetSTON [
 			.buttonSpacer [ Geometry { #width: 30, #hResizing: false } ],
 			.stepTypeCheckBox [ Geometry { #width: 60, #hResizing: false } ],
 			.stepFilterCheckBox [ Geometry { #width: 90, #hResizing: false } ],
+			.shortStepFilterCheckBox [ Geometry { #width: 66, #hResizing: false } ],
 			.featureText [ Font { #name: EnvironmentFont(#code) } ]
 		]'
 ]

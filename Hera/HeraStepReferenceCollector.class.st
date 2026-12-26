@@ -3,23 +3,15 @@ I collect the step nodes in a feature that are defined by a given step method. I
 "
 Class {
 	#name : 'HeraStepReferenceCollector',
-	#superclass : 'HeraAstVisitor',
+	#superclass : 'HeraFeatureStepVisitor',
 	#instVars : [
-		'acceptanceTest',
 		'stepMethod',
-		'stepNodes',
-		'currentScenarioOutlineAstNode'
+		'stepNodes'
 	],
 	#category : 'Hera-Analysis',
 	#package : 'Hera',
 	#tag : 'Analysis'
 }
-
-{ #category : 'accessing' }
-HeraStepReferenceCollector >> acceptanceTest: anAcceptanceTest [
-
-	acceptanceTest := anAcceptanceTest
-]
 
 { #category : 'accessing' }
 HeraStepReferenceCollector >> stepMethod: aStepMethod [
@@ -34,51 +26,6 @@ HeraStepReferenceCollector >> stepNodesIn: aFeatureAstNode [
 	stepNodes := OrderedCollection new.
 	self visit: aFeatureAstNode.
 	^ stepNodes
-]
-
-{ #category : 'private - visiting' }
-HeraStepReferenceCollector >> visitBackgroundAndScenariosOf: aFeatureOrRuleAstNode [
-
-	aFeatureOrRuleAstNode background ifNotNil: [ :background | self visit: background ].
-	aFeatureOrRuleAstNode scenarios do: [ :each | self visit: each ]
-]
-
-{ #category : 'visiting' }
-HeraStepReferenceCollector >> visitBackgroundAstNode: aBackgroundAstNode [
-
-	aBackgroundAstNode steps do: [ :each | self visit: each ]
-]
-
-{ #category : 'visiting' }
-HeraStepReferenceCollector >> visitCommentAstNode: aCommentAstNode [
-	"A comment is not defined by a step method."
-]
-
-{ #category : 'visiting' }
-HeraStepReferenceCollector >> visitFeatureAstNode: aFeatureAstNode [
-
-	self visitBackgroundAndScenariosOf: aFeatureAstNode.
-	aFeatureAstNode rules do: [ :each | self visit: each ]
-]
-
-{ #category : 'visiting' }
-HeraStepReferenceCollector >> visitRuleAstNode: aRuleAstNode [
-
-	self visitBackgroundAndScenariosOf: aRuleAstNode
-]
-
-{ #category : 'visiting' }
-HeraStepReferenceCollector >> visitScenarioAstNode: aScenarioAstNode [
-
-	aScenarioAstNode steps do: [ :each | self visit: each ]
-]
-
-{ #category : 'visiting' }
-HeraStepReferenceCollector >> visitScenarioOutlineAstNode: aScenarioOutlineAstNode [
-
-	currentScenarioOutlineAstNode := aScenarioOutlineAstNode.
-	aScenarioOutlineAstNode steps do: [ :each | self visit: each ].
-	currentScenarioOutlineAstNode := nil
 ]
 
 { #category : 'visiting' }

@@ -28,18 +28,17 @@ Hera class >> browseReferencesTo: aStepMethod inScope: scope [
 	| stepMethodItem stepFinder |
 	stepMethodItem := aStepMethod.
 	stepFinder := HeraStepFinder new
-		scope: scope;
-		stepMethodItem: stepMethodItem;
-		findReferences;
-		yourself.
+		              scope: scope;
+		              stepMethodItem: stepMethodItem;
+		              findReferences;
+		              yourself.
 	stepFinder hasReferences
 		ifTrue: [
 			(HeraStepReferencesBrowser newApplication: HeraApplication new)
 				stepFinder: stepFinder;
 				browseReferences;
 				open ]
-		ifFalse: [ 
-			self inform: ('There are no references to "{1}".' format: { stepMethodItem fullStepDescription }) ]
+		ifFalse: [ InformativeNotification signal: ('There are no references to "{1}".' format: { stepMethodItem fullStepDescription }) ]
 ]
 
 { #category : 'utilities' }
