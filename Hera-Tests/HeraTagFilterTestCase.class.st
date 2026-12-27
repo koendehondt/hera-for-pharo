@@ -37,6 +37,21 @@ HeraTagFilterTestCase >> testRejectsScenarioWithoutTags [
 ]
 
 { #category : 'tests' }
+HeraTagFilterTestCase >> testScenarioOutlineWithoutExamples [
+	"Without examples, the scenario outline itself is filtered, because there are no scenarios for the examples."
+
+	| scenarioOutline |
+	scenarioOutline := HeraScenarioOutline new
+		tags: #( #smoke );
+		inheritedTags: #( #slow );
+		yourself.
+	subject tagExpression: '@smoke and @slow'.
+	self assert: (subject selects: scenarioOutline).
+	subject tagExpression: 'not @smoke'.
+	self deny: (subject selects: scenarioOutline)
+]
+
+{ #category : 'tests' }
 HeraTagFilterTestCase >> testSelectsFeature [
 
 	self assert: (subject selects: HeraFeature new)

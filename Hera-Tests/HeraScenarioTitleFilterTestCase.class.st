@@ -22,6 +22,18 @@ HeraScenarioTitleFilterTestCase >> testRejectsScenarioWithDifferentTitle [
 ]
 
 { #category : 'tests' }
+HeraScenarioTitleFilterTestCase >> testScenarioOutlineWithoutExamples [
+	"Without examples, the scenario outline itself is filtered, because there are no scenarios for the examples."
+
+	| scenarioOutline |
+	scenarioOutline := HeraScenarioOutline new title: 'Buying <fruit>'; yourself.
+	subject title: 'Buying <fruit>'.
+	self assert: (subject selects: scenarioOutline).
+	subject title: 'Signing in'.
+	self deny: (subject selects: scenarioOutline)
+]
+
+{ #category : 'tests' }
 HeraScenarioTitleFilterTestCase >> testSelectsAllFeatures [
 
 	self assert: (subject selects: HeraFeature new)

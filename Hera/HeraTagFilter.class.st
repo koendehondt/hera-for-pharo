@@ -18,7 +18,7 @@ HeraTagFilter class >> for: tagExpression [
 { #category : 'filtering' }
 HeraTagFilter >> selects: aFilterable [
 
-	(aFilterable isMemberOf: HeraScenario) ifFalse: [ ^ true ].
+	(aFilterable isKindOf: HeraScenario) ifFalse: [ ^ true ].
 	^ predicate value: aFilterable tags asArray , aFilterable inheritedTags asArray
 ]
 

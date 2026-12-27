@@ -13,7 +13,7 @@ Class {
 HeraScenarioTitleFilter >> selects: aFilterable [
 	"The title of a scenario outline selects the scenarios for all its examples."
 
-	(aFilterable isMemberOf: HeraScenario) ifFalse: [ ^ true ].
+	(aFilterable isKindOf: HeraScenario) ifFalse: [ ^ true ].
 	^ aFilterable title = title or: [ aFilterable outlineTitle = title ]
 ]
 
