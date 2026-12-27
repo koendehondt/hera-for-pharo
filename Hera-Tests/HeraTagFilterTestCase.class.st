@@ -52,18 +52,6 @@ HeraTagFilterTestCase >> testScenarioOutlineWithoutExamples [
 ]
 
 { #category : 'tests' }
-HeraTagFilterTestCase >> testSelectsFeature [
-
-	self assert: (subject selects: HeraFeature new)
-]
-
-{ #category : 'tests' }
-HeraTagFilterTestCase >> testSelectsRule [
-
-	self assert: (subject selects: HeraRule new)
-]
-
-{ #category : 'tests' }
 HeraTagFilterTestCase >> testSelectsScenarioWithMatchingTag [
 
 	| scenario |

@@ -7,7 +7,7 @@ Class {
 }
 
 { #category : 'filtering' }
-HeraFilter >> selects: aFilterable [
+HeraFilter >> selects: aScenario [
 
 	self subclassResponsibility
 ]

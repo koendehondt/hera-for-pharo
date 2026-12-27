@@ -34,12 +34,6 @@ HeraScenarioTitleFilterTestCase >> testScenarioOutlineWithoutExamples [
 ]
 
 { #category : 'tests' }
-HeraScenarioTitleFilterTestCase >> testSelectsAllFeatures [
-
-	self assert: (subject selects: HeraFeature new)
-]
-
-{ #category : 'tests' }
 HeraScenarioTitleFilterTestCase >> testSelectsAllScenariosOfScenarioOutline [
 	"The title of the outline selects the scenarios for all examples. The title of one scenario selects only that scenario."
 

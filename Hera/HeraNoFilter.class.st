@@ -7,7 +7,7 @@ Class {
 }
 
 { #category : 'filtering' }
-HeraNoFilter >> selects: aFilterable [
+HeraNoFilter >> selects: aScenario [
 
 	^ true
 ]
