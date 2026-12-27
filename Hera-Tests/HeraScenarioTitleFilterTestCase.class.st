@@ -28,6 +28,27 @@ HeraScenarioTitleFilterTestCase >> testSelectsAllFeatures [
 ]
 
 { #category : 'tests' }
+HeraScenarioTitleFilterTestCase >> testSelectsAllScenariosOfScenarioOutline [
+	"The title of the outline selects the scenarios for all examples. The title of one scenario selects only that scenario."
+
+	| scenarios |
+	scenarios := (HeraScenarioOutline new
+		title: 'Buying <fruit>';
+		when: 'I buy <fruit>';
+		examples: (HeraDataTable new data: {
+			{ 'fruit' } .
+			{ 'apples' } .
+			{ 'oranges' } });
+		yourself) asScenariosWithResolvedParameters.
+	subject title: 'Buying <fruit>'.
+	self assert: (scenarios collect: [ :each | subject selects: each ]) asArray equals: #( true true ).
+	subject title: 'Buying apples'.
+	self assert: (scenarios collect: [ :each | subject selects: each ]) asArray equals: #( true false ).
+	subject title: 'Buying <vegetable>'.
+	self assert: (scenarios collect: [ :each | subject selects: each ]) asArray equals: #( false false )
+]
+
+{ #category : 'tests' }
 HeraScenarioTitleFilterTestCase >> testSelectsScenarioWithExactTitle [
 
 	| scenario |

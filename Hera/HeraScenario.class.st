@@ -6,7 +6,8 @@ Class {
 		'steps',
 		'tags',
 		'description',
-		'inheritedTags'
+		'inheritedTags',
+		'outlineTitle'
 	],
 	#category : 'Hera-Script elements',
 	#package : 'Hera',
@@ -126,6 +127,19 @@ HeraScenario >> initialize [
 	inheritedTags := #().
 	description := #().
 	steps := OrderedCollection new
+]
+
+{ #category : 'accessing' }
+HeraScenario >> outlineTitle [
+	"Answer the title of the scenario outline, with its parameters, when I am a scenario for one of its examples. Otherwise, answer nil."
+
+	^ outlineTitle
+]
+
+{ #category : 'accessing' }
+HeraScenario >> outlineTitle: aString [
+
+	outlineTitle := aString
 ]
 
 { #category : 'printing' }

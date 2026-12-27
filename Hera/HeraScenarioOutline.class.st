@@ -29,6 +29,7 @@ HeraScenarioOutline >> asScenariosWithResolvedParameters [
 			inheritedTags: self inheritedTags;
 			description: (self descriptionWithResolvedParameters: parametersAndValuesForOneScenario);
 			title: (self title heraParameterFormat: parametersAndValuesForOneScenario);
+			outlineTitle: self title;
 			steps: resolvedSteps ]
 ]
 

@@ -1549,6 +1549,15 @@ HeraRunnerTestCase >> testRunFilteredUntilFinished [
 ]
 
 { #category : 'tests' }
+HeraRunnerTestCase >> testRunScenarioOutlineWithParameterInTitle [
+
+	subject
+		runScope: (HeraAcceptanceTestExamplesForTesting selector: #featureWithScenarioOutline) asRunnerScope
+		filteredBy: (HeraScenarioTitleFilter new title: 'Counting <fruit>').
+	self assert: subject result totalCount equals: 2
+]
+
+{ #category : 'tests' }
 HeraRunnerTestCase >> testRunScope [
 
 	subject runScope: (HeraAcceptanceTestWithPassForTesting selector: #signingInFeature) asRunnerScope.

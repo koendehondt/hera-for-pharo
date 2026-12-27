@@ -11,9 +11,10 @@ Class {
 
 { #category : 'filtering' }
 HeraScenarioTitleFilter >> selects: aFilterable [
+	"The title of a scenario outline selects the scenarios for all its examples."
 
 	(aFilterable isMemberOf: HeraScenario) ifFalse: [ ^ true ].
-	^ aFilterable title = title
+	^ aFilterable title = title or: [ aFilterable outlineTitle = title ]
 ]
 
 { #category : 'accessing' }
