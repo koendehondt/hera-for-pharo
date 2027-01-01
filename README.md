@@ -20,6 +20,16 @@ Metacello new
 
 **Important:** The current version is tested against Pharo 13, Pharo 14, and Pharo 15.
 
+## Depending on Hera
+
+In your baseline, depend on a released version rather than `main`:
+
+```smalltalk
+spec baseline: 'Hera' with: [ spec repository: 'github://koendehondt/hera-for-pharo:v1.2.1' ]
+```
+
+In Pharo 15, Metacello's `mvs` and `maxvs` resolvers require a version here and reject a branch such as `main`.
+
 ## Opening a Hera Feature Browser
 
 You can open a feature browser from the `Browse` menu in the Pharo menu bar.
