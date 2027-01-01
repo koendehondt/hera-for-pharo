@@ -30,9 +30,10 @@ BaselineOfHera >> baseline: spec [
 
 { #category : 'baselines' }
 BaselineOfHera >> initializeClasses [
+	"Look the classes up by name: Metacello's mvs and maxvs resolvers compile this baseline before Hera is loaded, and reject undeclared variables."
 
-	HeraSettings initialize.
-	HeraResultStatus initialize
+	(Smalltalk classNamed: #HeraSettings) initialize.
+	(Smalltalk classNamed: #HeraResultStatus) initialize
 ]
 
 { #category : 'baselines' }
